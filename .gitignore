@@ -1,0 +1,17 @@
+# 가상환경 무시
+venv/
+.venv/
+env/
+
+# 파이썬 캐시 무시
+__pycache__/
+*.pyc
+
+# PaddleOCR 및 Poppler 관련 라이브러리 무시
+poppler/
+models/
+
+# 기타
+*.log
+.DS_Store
+Thumbs.db

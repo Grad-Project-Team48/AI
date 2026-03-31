@@ -1,0 +1,3366 @@
+전송 중...
+사용 OCR 엔진 : Naver Clova
+찾은 개인정보: [{'word': '0248', 'label': '계좌번호'}, {'word': '1357', 'label': '계좌번호'}, {'word': '2581', 'label': '계좌번호'}, {'word': '한예슬', 'label': '이름'}, {'word': '8462 - 9753 - 2987', 'label': '계좌번호'}]
+
+========================================
+ 성능 분석 (Doc: 999)
+ 1. OpenCV 전처리 : 0.036 초
+ 2. OCR  : 4.780 초
+ 3. NLP 분석: 0.123 초
+ 4. 이미지 저장   : 0.341 초
+ 총 소요 시간     : 5.391 초 | 발견: 257개
+========================================
+
+INFO:     127.0.0.1:39104 - "POST /api/v1/analyze-image HTTP/1.1" 200 OK
+결과 수신 완료!
+{
+  "metadata": {
+    "document_id": 999,
+    "page_number": 1,
+    "processing_time_sec": 5.391,
+    "saved_image": "result_doc_999_page_1.jpg"
+  },
+  "detections": [
+    {
+      "box_id": "box_dc3cd7dd",
+      "pii_type": "GENERAL",
+      "text": "산업은행계열",
+      "bbox": [
+        307,
+        148,
+        267,
+        53
+      ],
+      "confidence_score": 0.9996,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_424e3ba5",
+      "pii_type": "GENERAL",
+      "text": "KDB생명",
+      "bbox": [
+        227,
+        204,
+        363,
+        93
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e840daae",
+      "pii_type": "GENERAL",
+      "text": "청약번호",
+      "bbox": [
+        171,
+        372,
+        162,
+        50
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d7fb7f31",
+      "pii_type": "GENERAL",
+      "text": "상품코드",
+      "bbox": [
+        761,
+        369,
+        159,
+        50
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_c450fb72",
+      "pii_type": "GENERAL",
+      "text": "상품명",
+      "bbox": [
+        1206,
+        366,
+        122,
+        49
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_edefd16c",
+      "pii_type": "GENERAL",
+      "text": "(무)KDB연금보험",
+      "bbox": [
+        1368,
+        369,
+        300,
+        46
+      ],
+      "confidence_score": 0.9988,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_1c14fa88",
+      "pii_type": "GENERAL",
+      "text": "1종",
+      "bbox": [
+        1668,
+        363,
+        79,
+        56
+      ],
+      "confidence_score": 0.9987,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_0f0c90fe",
+      "pii_type": "GENERAL",
+      "text": "1회",
+      "bbox": [
+        247,
+        481,
+        76,
+        50
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_aa84575d",
+      "pii_type": "GENERAL",
+      "text": "·",
+      "bbox": [
+        333,
+        498,
+        16,
+        16
+      ],
+      "confidence_score": 0.9288,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_689698e9",
+      "pii_type": "GENERAL",
+      "text": "부활보험료",
+      "bbox": [
+        349,
+        478,
+        221,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b1f8e82e",
+      "pii_type": "GENERAL",
+      "text": "·",
+      "bbox": [
+        574,
+        498,
+        19,
+        16
+      ],
+      "confidence_score": 0.9839,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_60a164f8",
+      "pii_type": "GENERAL",
+      "text": "제지급금",
+      "bbox": [
+        593,
+        478,
+        178,
+        53
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8102c274",
+      "pii_type": "GENERAL",
+      "text": "이체신청",
+      "bbox": [
+        775,
+        475,
+        174,
+        59
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2b36be7b",
+      "pii_type": "GENERAL",
+      "text": "납입방법",
+      "bbox": [
+        1421,
+        580,
+        148,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3631b7b6",
+      "pii_type": "GENERAL",
+      "text": "즉시이체",
+      "bbox": [
+        1795,
+        581,
+        138,
+        51
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_13ad2828",
+      "pii_type": "GENERAL",
+      "text": "급여이체",
+      "bbox": [
+        2034,
+        577,
+        148,
+        56
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_21dd394b",
+      "pii_type": "GENERAL",
+      "text": "가상계좌",
+      "bbox": [
+        2278,
+        580,
+        148,
+        56
+      ],
+      "confidence_score": 0.9978,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_45651d47",
+      "pii_type": "GENERAL",
+      "text": "은행명",
+      "bbox": [
+        264,
+        587,
+        118,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_eebe5509",
+      "pii_type": "GENERAL",
+      "text": "왜그래요",
+      "bbox": [
+        544,
+        583,
+        293,
+        86
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8100ac59",
+      "pii_type": "GENERAL",
+      "text": "□",
+      "bbox": [
+        1727,
+        587,
+        46,
+        43
+      ],
+      "confidence_score": 0.9965,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ff831fef",
+      "pii_type": "GENERAL",
+      "text": "계좌번호",
+      "bbox": [
+        247,
+        709,
+        155,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_802069c9",
+      "pii_type": "계좌번호",
+      "text": "0248-",
+      "bbox": [
+        506,
+        706,
+        221,
+        65
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_1b151051",
+      "pii_type": "계좌번호",
+      "text": "1357-2581",
+      "bbox": [
+        744,
+        703,
+        368,
+        64
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2d58e18b",
+      "pii_type": "GENERAL",
+      "text": "예금주",
+      "bbox": [
+        1365,
+        705,
+        118,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_fdb0f21e",
+      "pii_type": "GENERAL",
+      "text": "생년월일",
+      "bbox": [
+        1477,
+        709,
+        138,
+        46
+      ],
+      "confidence_score": 0.9954,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d3b6a7af",
+      "pii_type": "GENERAL",
+      "text": "94.",
+      "bbox": [
+        1724,
+        702,
+        109,
+        73
+      ],
+      "confidence_score": 0.9996,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f6acb1ba",
+      "pii_type": "GENERAL",
+      "text": "43,66",
+      "bbox": [
+        1838,
+        698,
+        217,
+        78
+      ],
+      "confidence_score": 0.9919,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ae5e989e",
+      "pii_type": "GENERAL",
+      "text": "예금주명",
+      "bbox": [
+        247,
+        831,
+        152,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_0cd074ec",
+      "pii_type": "이름",
+      "text": "한예슬",
+      "bbox": [
+        543,
+        826,
+        236,
+        88
+      ],
+      "confidence_score": 0.9989,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_5b63890f",
+      "pii_type": "GENERAL",
+      "text": "*외국인의",
+      "bbox": [
+        1371,
+        827,
+        172,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_89fe8287",
+      "pii_type": "GENERAL",
+      "text": "경우",
+      "bbox": [
+        1533,
+        827,
+        86,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_c78d396d",
+      "pii_type": "GENERAL",
+      "text": "영문명 :",
+      "bbox": [
+        1655,
+        827,
+        132,
+        56
+      ],
+      "confidence_score": 0.9838,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_4ed48c8d",
+      "pii_type": "GENERAL",
+      "text": "국적:",
+      "bbox": [
+        2156,
+        824,
+        105,
+        56
+      ],
+      "confidence_score": 0.8823,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_325bc763",
+      "pii_type": "GENERAL",
+      "text": "(계약자)",
+      "bbox": [
+        247,
+        976,
+        149,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e50093bc",
+      "pii_type": "GENERAL",
+      "text": "이체신청",
+      "bbox": [
+        247,
+        936,
+        152,
+        56
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b60a221c",
+      "pii_type": "GENERAL",
+      "text": "성명 :",
+      "bbox": [
+        501,
+        953,
+        109,
+        56
+      ],
+      "confidence_score": 0.9963,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_9bdaff40",
+      "pii_type": "이름",
+      "text": "한예슬",
+      "bbox": [
+        611,
+        928,
+        208,
+        95
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e3aae76f",
+      "pii_type": "GENERAL",
+      "text": "서명 :",
+      "bbox": [
+        920,
+        953,
+        105,
+        56
+      ],
+      "confidence_score": 0.915,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a0681f40",
+      "pii_type": "GENERAL",
+      "text": "이체정보제공일시",
+      "bbox": [
+        1352,
+        949,
+        283,
+        56
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_675ae4c3",
+      "pii_type": "GENERAL",
+      "text": "년월일",
+      "bbox": [
+        1902,
+        949,
+        171,
+        50
+      ],
+      "confidence_score": 0.9975,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_cab226d8",
+      "pii_type": "GENERAL",
+      "text": "(오전/오후)",
+      "bbox": [
+        2070,
+        946,
+        191,
+        56
+      ],
+      "confidence_score": 0.9996,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_989200e6",
+      "pii_type": "GENERAL",
+      "text": "시",
+      "bbox": [
+        2294,
+        949,
+        46,
+        50
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_98d2e185",
+      "pii_type": "GENERAL",
+      "text": "분",
+      "bbox": [
+        2373,
+        949,
+        47,
+        50
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e861c742",
+      "pii_type": "GENERAL",
+      "text": "*계약자와",
+      "bbox": [
+        165,
+        1081,
+        175,
+        56
+      ],
+      "confidence_score": 0.9986,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3d976ced",
+      "pii_type": "GENERAL",
+      "text": "예금주가",
+      "bbox": [
+        330,
+        1078,
+        151,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_08f961dd",
+      "pii_type": "GENERAL",
+      "text": "성명:",
+      "bbox": [
+        501,
+        1058,
+        102,
+        53
+      ],
+      "confidence_score": 0.8489,
+      "confidence_grade": "MEDIUM"
+    },
+    {
+      "box_id": "box_a264af37",
+      "pii_type": "GENERAL",
+      "text": "서명 :",
+      "bbox": [
+        920,
+        1058,
+        105,
+        56
+      ],
+      "confidence_score": 0.9607,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a141565c",
+      "pii_type": "GENERAL",
+      "text": "*외국인의",
+      "bbox": [
+        1368,
+        1098,
+        171,
+        56
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_06bef9c2",
+      "pii_type": "GENERAL",
+      "text": "경우",
+      "bbox": [
+        1533,
+        1098,
+        82,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e0ba83b7",
+      "pii_type": "GENERAL",
+      "text": "영문명 :",
+      "bbox": [
+        1655,
+        1098,
+        132,
+        52
+      ],
+      "confidence_score": 0.9705,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_52d3e4f3",
+      "pii_type": "GENERAL",
+      "text": "국적:",
+      "bbox": [
+        2156,
+        1094,
+        102,
+        53
+      ],
+      "confidence_score": 0.9299,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_34d332f8",
+      "pii_type": "GENERAL",
+      "text": "다른경우",
+      "bbox": [
+        247,
+        1127,
+        152,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a3e20b42",
+      "pii_type": "GENERAL",
+      "text": "계약자와의",
+      "bbox": [
+        491,
+        1144,
+        181,
+        56
+      ],
+      "confidence_score": 0.9989,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a248bd3c",
+      "pii_type": "GENERAL",
+      "text": "관계",
+      "bbox": [
+        666,
+        1144,
+        86,
+        53
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_18166ecb",
+      "pii_type": "GENERAL",
+      "text": "출금이체",
+      "bbox": [
+        188,
+        1230,
+        128,
+        42
+      ],
+      "confidence_score": 0.9977,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_c42cc34b",
+      "pii_type": "GENERAL",
+      "text": "동의는",
+      "bbox": [
+        310,
+        1230,
+        99,
+        42
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_12fef21b",
+      "pii_type": "GENERAL",
+      "text": "보험회사가",
+      "bbox": [
+        399,
+        1223,
+        155,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f4281ff9",
+      "pii_type": "GENERAL",
+      "text": "계약자(예금주)의",
+      "bbox": [
+        547,
+        1220,
+        234,
+        49
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_fefa54e6",
+      "pii_type": "GENERAL",
+      "text": "은행",
+      "bbox": [
+        775,
+        1226,
+        72,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b5d4369b",
+      "pii_type": "GENERAL",
+      "text": "계좌로부터",
+      "bbox": [
+        841,
+        1226,
+        151,
+        43
+      ],
+      "confidence_score": 0.999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_24670f3b",
+      "pii_type": "GENERAL",
+      "text": "보험료",
+      "bbox": [
+        989,
+        1226,
+        96,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_20d13ca0",
+      "pii_type": "GENERAL",
+      "text": "및",
+      "bbox": [
+        1078,
+        1226,
+        43,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3880952e",
+      "pii_type": "GENERAL",
+      "text": "대출원리금",
+      "bbox": [
+        1108,
+        1223,
+        161,
+        49
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_733c3c80",
+      "pii_type": "GENERAL",
+      "text": "등을",
+      "bbox": [
+        1259,
+        1226,
+        69,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_4604613e",
+      "pii_type": "GENERAL",
+      "text": "출금하는",
+      "bbox": [
+        1322,
+        1220,
+        132,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_39d67345",
+      "pii_type": "GENERAL",
+      "text": "경우에",
+      "bbox": [
+        1441,
+        1220,
+        98,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e3689ff8",
+      "pii_type": "GENERAL",
+      "text": "해당계약지(예금주)로부터",
+      "bbox": [
+        1532,
+        1216,
+        341,
+        53
+      ],
+      "confidence_score": 0.9989,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_83f2a61b",
+      "pii_type": "GENERAL",
+      "text": "의무적으로",
+      "bbox": [
+        1866,
+        1216,
+        155,
+        50
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b22dff1e",
+      "pii_type": "GENERAL",
+      "text": "사전에",
+      "bbox": [
+        2014,
+        1220,
+        96,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_469217c8",
+      "pii_type": "GENERAL",
+      "text": "서면",
+      "bbox": [
+        2106,
+        1220,
+        66,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e8a62f14",
+      "pii_type": "GENERAL",
+      "text": "또는",
+      "bbox": [
+        2169,
+        1220,
+        69,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8bc79d78",
+      "pii_type": "GENERAL",
+      "text": "전자서명으로",
+      "bbox": [
+        2232,
+        1220,
+        181,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_1c85388c",
+      "pii_type": "GENERAL",
+      "text": "동의를",
+      "bbox": [
+        191,
+        1272,
+        99,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_edb41c11",
+      "pii_type": "GENERAL",
+      "text": "얻도록",
+      "bbox": [
+        283,
+        1266,
+        103,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_13a5f129",
+      "pii_type": "GENERAL",
+      "text": "하는",
+      "bbox": [
+        372,
+        1266,
+        76,
+        53
+      ],
+      "confidence_score": 0.9986,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_10ff3e0e",
+      "pii_type": "GENERAL",
+      "text": "제도입니다.",
+      "bbox": [
+        438,
+        1266,
+        162,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3a963e0a",
+      "pii_type": "GENERAL",
+      "text": "이는",
+      "bbox": [
+        597,
+        1269,
+        69,
+        43
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3a7083dd",
+      "pii_type": "GENERAL",
+      "text": "「전자금융거래법」에",
+      "bbox": [
+        656,
+        1266,
+        264,
+        49
+      ],
+      "confidence_score": 0.9965,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8db7aa8f",
+      "pii_type": "GENERAL",
+      "text": "의거",
+      "bbox": [
+        913,
+        1269,
+        69,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_57d7456c",
+      "pii_type": "GENERAL",
+      "text": "전자금융거래의",
+      "bbox": [
+        976,
+        1266,
+        211,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_6d782838",
+      "pii_type": "GENERAL",
+      "text": "안정성과",
+      "bbox": [
+        1177,
+        1266,
+        128,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_86f060ff",
+      "pii_type": "GENERAL",
+      "text": "신뢰성을",
+      "bbox": [
+        1299,
+        1269,
+        122,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_19042897",
+      "pii_type": "GENERAL",
+      "text": "확보하여",
+      "bbox": [
+        1414,
+        1263,
+        129,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_6201bc85",
+      "pii_type": "GENERAL",
+      "text": "전자금융",
+      "bbox": [
+        1533,
+        1263,
+        128,
+        52
+      ],
+      "confidence_score": 0.9996,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_95493ec8",
+      "pii_type": "GENERAL",
+      "text": "소비자를",
+      "bbox": [
+        1655,
+        1266,
+        125,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a3964371",
+      "pii_type": "GENERAL",
+      "text": "보호하기",
+      "bbox": [
+        1767,
+        1259,
+        132,
+        50
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_537e267a",
+      "pii_type": "GENERAL",
+      "text": "위함입니다.",
+      "bbox": [
+        1889,
+        1259,
+        168,
+        53
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ee3dabd2",
+      "pii_type": "GENERAL",
+      "text": "x",
+      "bbox": [
+        165,
+        1328,
+        13,
+        14
+      ],
+      "confidence_score": 0.3908,
+      "confidence_grade": "LOW"
+    },
+    {
+      "box_id": "box_027f66ca",
+      "pii_type": "GENERAL",
+      "text": "계약자와",
+      "bbox": [
+        188,
+        1315,
+        125,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_c6fc1827",
+      "pii_type": "GENERAL",
+      "text": "예금주가",
+      "bbox": [
+        307,
+        1309,
+        131,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_dd0c2478",
+      "pii_type": "GENERAL",
+      "text": "다른",
+      "bbox": [
+        425,
+        1309,
+        73,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_02a97a8f",
+      "pii_type": "GENERAL",
+      "text": "경우는전자금융거래법",
+      "bbox": [
+        494,
+        1312,
+        291,
+        43
+      ],
+      "confidence_score": 0.9985,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e03f10b6",
+      "pii_type": "GENERAL",
+      "text": "출금이체에",
+      "bbox": [
+        778,
+        1309,
+        161,
+        52
+      ],
+      "confidence_score": 0.9995,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_964d8c6d",
+      "pii_type": "GENERAL",
+      "text": "대한",
+      "bbox": [
+        926,
+        1309,
+        76,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2f0c8c9b",
+      "pii_type": "GENERAL",
+      "text": "상세내용을",
+      "bbox": [
+        989,
+        1309,
+        161,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_12964719",
+      "pii_type": "GENERAL",
+      "text": "인지하고",
+      "bbox": [
+        1137,
+        1309,
+        132,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_afc3fe04",
+      "pii_type": "GENERAL",
+      "text": "상기",
+      "bbox": [
+        1256,
+        1309,
+        76,
+        52
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e310d8a3",
+      "pii_type": "GENERAL",
+      "text": "계좌를",
+      "bbox": [
+        1322,
+        1309,
+        99,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_807e146f",
+      "pii_type": "GENERAL",
+      "text": "이용한",
+      "bbox": [
+        1411,
+        1309,
+        99,
+        49
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_466340ef",
+      "pii_type": "GENERAL",
+      "text": "귀사의",
+      "bbox": [
+        1503,
+        1312,
+        96,
+        43
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_bb6e7bd8",
+      "pii_type": "GENERAL",
+      "text": "보험계약",
+      "bbox": [
+        1592,
+        1305,
+        132,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8f642a69",
+      "pii_type": "GENERAL",
+      "text": "및",
+      "bbox": [
+        1714,
+        1309,
+        36,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_debf2312",
+      "pii_type": "GENERAL",
+      "text": "출금이체에",
+      "bbox": [
+        1744,
+        1305,
+        158,
+        50
+      ],
+      "confidence_score": 0.9995,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_50606c23",
+      "pii_type": "GENERAL",
+      "text": "동의",
+      "bbox": [
+        1895,
+        1302,
+        73,
+        53
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a979c3ec",
+      "pii_type": "GENERAL",
+      "text": "서명",
+      "bbox": [
+        1958,
+        1302,
+        76,
+        53
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_c8157867",
+      "pii_type": "GENERAL",
+      "text": "바랍니다.",
+      "bbox": [
+        2021,
+        1302,
+        135,
+        50
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_87abe07d",
+      "pii_type": "GENERAL",
+      "text": "현금으로",
+      "bbox": [
+        185,
+        1352,
+        128,
+        49
+      ],
+      "confidence_score": 0.9976,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_21eb727f",
+      "pii_type": "GENERAL",
+      "text": "보험료를",
+      "bbox": [
+        307,
+        1352,
+        128,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_646032f0",
+      "pii_type": "GENERAL",
+      "text": "납입하는",
+      "bbox": [
+        425,
+        1352,
+        129,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_115ff22d",
+      "pii_type": "GENERAL",
+      "text": "경우",
+      "bbox": [
+        547,
+        1355,
+        69,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7c2c80ce",
+      "pii_type": "GENERAL",
+      "text": "보험료",
+      "bbox": [
+        610,
+        1355,
+        102,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_355ffaad",
+      "pii_type": "GENERAL",
+      "text": "영수증을",
+      "bbox": [
+        702,
+        1352,
+        129,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2ec23619",
+      "pii_type": "GENERAL",
+      "text": "꼭",
+      "bbox": [
+        827,
+        1355,
+        40,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_479ed7d9",
+      "pii_type": "GENERAL",
+      "text": "받으시기",
+      "bbox": [
+        860,
+        1352,
+        129,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_629e60ce",
+      "pii_type": "GENERAL",
+      "text": "바랍니다.",
+      "bbox": [
+        979,
+        1352,
+        138,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ff103168",
+      "pii_type": "GENERAL",
+      "text": "승낙거절",
+      "bbox": [
+        181,
+        1398,
+        132,
+        49
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_9d473089",
+      "pii_type": "GENERAL",
+      "text": "및",
+      "bbox": [
+        307,
+        1401,
+        42,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_477df715",
+      "pii_type": "GENERAL",
+      "text": "정정보험료의",
+      "bbox": [
+        343,
+        1401,
+        181,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_825d52e9",
+      "pii_type": "GENERAL",
+      "text": "지급 :",
+      "bbox": [
+        518,
+        1394,
+        92,
+        50
+      ],
+      "confidence_score": 0.9847,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d2336c1d",
+      "pii_type": "GENERAL",
+      "text": "보험계약의",
+      "bbox": [
+        597,
+        1394,
+        161,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2c4d8efa",
+      "pii_type": "GENERAL",
+      "text": "인수과정에서",
+      "bbox": [
+        747,
+        1394,
+        187,
+        55
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_39f7da96",
+      "pii_type": "GENERAL",
+      "text": "발생하는",
+      "bbox": [
+        926,
+        1398,
+        129,
+        52
+      ],
+      "confidence_score": 0.9981,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_14e9824f",
+      "pii_type": "GENERAL",
+      "text": "정정보험료나",
+      "bbox": [
+        1045,
+        1398,
+        185,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_29aab483",
+      "pii_type": "GENERAL",
+      "text": "승낙",
+      "bbox": [
+        1216,
+        1398,
+        76,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8473c391",
+      "pii_type": "GENERAL",
+      "text": "거절시",
+      "bbox": [
+        1282,
+        1398,
+        102,
+        52
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_94e972d8",
+      "pii_type": "GENERAL",
+      "text": "반환보험료를",
+      "bbox": [
+        1375,
+        1401,
+        178,
+        43
+      ],
+      "confidence_score": 0.9996,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2b2f063e",
+      "pii_type": "GENERAL",
+      "text": "상기",
+      "bbox": [
+        1549,
+        1401,
+        66,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_477cd393",
+      "pii_type": "GENERAL",
+      "text": "신청계좌로",
+      "bbox": [
+        1609,
+        1394,
+        158,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e72fa70e",
+      "pii_type": "GENERAL",
+      "text": "입금할",
+      "bbox": [
+        1754,
+        1394,
+        99,
+        50
+      ],
+      "confidence_score": 0.9992,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_5e9754a0",
+      "pii_type": "GENERAL",
+      "text": "수",
+      "bbox": [
+        1849,
+        1398,
+        40,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3a0a556a",
+      "pii_type": "GENERAL",
+      "text": "있고",
+      "bbox": [
+        1882,
+        1391,
+        76,
+        53
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_de5f0b05",
+      "pii_type": "GENERAL",
+      "text": "계약자와",
+      "bbox": [
+        1948,
+        1394,
+        125,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_df842c58",
+      "pii_type": "GENERAL",
+      "text": "예금주가",
+      "bbox": [
+        2064,
+        1388,
+        131,
+        53
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_63014975",
+      "pii_type": "GENERAL",
+      "text": "동일한",
+      "bbox": [
+        2186,
+        1388,
+        98,
+        53
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_c358966c",
+      "pii_type": "GENERAL",
+      "text": "경우",
+      "bbox": [
+        2278,
+        1394,
+        69,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3cd28d13",
+      "pii_type": "GENERAL",
+      "text": "고객님의",
+      "bbox": [
+        2340,
+        1388,
+        126,
+        49
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_0379a07b",
+      "pii_type": "GENERAL",
+      "text": "계약",
+      "bbox": [
+        185,
+        1441,
+        75,
+        52
+      ],
+      "confidence_score": 0.9994,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d4aeffd0",
+      "pii_type": "GENERAL",
+      "text": "중",
+      "bbox": [
+        254,
+        1444,
+        43,
+        43
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d61f3d09",
+      "pii_type": "GENERAL",
+      "text": "발생하는",
+      "bbox": [
+        287,
+        1441,
+        128,
+        46
+      ],
+      "confidence_score": 0.9958,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_5d6dc712",
+      "pii_type": "GENERAL",
+      "text": "제지급금(휴면보험금",
+      "bbox": [
+        405,
+        1437,
+        284,
+        50
+      ],
+      "confidence_score": 0.9974,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d6a11397",
+      "pii_type": "GENERAL",
+      "text": "등)을",
+      "bbox": [
+        682,
+        1444,
+        79,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_0c42964e",
+      "pii_type": "GENERAL",
+      "text": "상기",
+      "bbox": [
+        755,
+        1444,
+        72,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_382b9b24",
+      "pii_type": "GENERAL",
+      "text": "신청계좌로",
+      "bbox": [
+        821,
+        1441,
+        158,
+        52
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_affc0c14",
+      "pii_type": "GENERAL",
+      "text": "입금할",
+      "bbox": [
+        969,
+        1441,
+        99,
+        52
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d61cb2e3",
+      "pii_type": "GENERAL",
+      "text": "수",
+      "bbox": [
+        1061,
+        1447,
+        43,
+        43
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_52643131",
+      "pii_type": "GENERAL",
+      "text": "있습니다.",
+      "bbox": [
+        1094,
+        1441,
+        139,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_356604e9",
+      "pii_type": "GENERAL",
+      "text": "청약당일",
+      "bbox": [
+        181,
+        1500,
+        132,
+        49
+      ],
+      "confidence_score": 0.9996,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_721d8a01",
+      "pii_type": "GENERAL",
+      "text": "이체대상은행:",
+      "bbox": [
+        303,
+        1500,
+        205,
+        49
+      ],
+      "confidence_score": 0.959,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3c6c5aa5",
+      "pii_type": "GENERAL",
+      "text": "1)기업",
+      "bbox": [
+        504,
+        1503,
+        93,
+        43
+      ],
+      "confidence_score": 0.9539,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_0fd32752",
+      "pii_type": "GENERAL",
+      "text": "2)국민",
+      "bbox": [
+        620,
+        1500,
+        102,
+        49
+      ],
+      "confidence_score": 0.9994,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e3f93934",
+      "pii_type": "GENERAL",
+      "text": "3)수협",
+      "bbox": [
+        748,
+        1500,
+        99,
+        49
+      ],
+      "confidence_score": 0.942,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d787e967",
+      "pii_type": "GENERAL",
+      "text": "4)농협",
+      "bbox": [
+        870,
+        1506,
+        99,
+        43
+      ],
+      "confidence_score": 0.9901,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_31f5f9df",
+      "pii_type": "GENERAL",
+      "text": "5)우리",
+      "bbox": [
+        996,
+        1506,
+        95,
+        43
+      ],
+      "confidence_score": 0.9991,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_79679f13",
+      "pii_type": "GENERAL",
+      "text": "6)신한",
+      "bbox": [
+        1117,
+        1506,
+        96,
+        43
+      ],
+      "confidence_score": 0.9981,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_595063c0",
+      "pii_type": "GENERAL",
+      "text": "7)SC",
+      "bbox": [
+        1239,
+        1506,
+        76,
+        40
+      ],
+      "confidence_score": 0.9966,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d2d56eea",
+      "pii_type": "GENERAL",
+      "text": "8)씨티",
+      "bbox": [
+        1338,
+        1506,
+        96,
+        43
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_079753ce",
+      "pii_type": "GENERAL",
+      "text": "9)대구",
+      "bbox": [
+        1454,
+        1500,
+        102,
+        49
+      ],
+      "confidence_score": 0.9989,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7acf7ad2",
+      "pii_type": "GENERAL",
+      "text": "10)부산",
+      "bbox": [
+        1589,
+        1503,
+        112,
+        43
+      ],
+      "confidence_score": 0.9734,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_fdeecb7f",
+      "pii_type": "GENERAL",
+      "text": "11)전북",
+      "bbox": [
+        498,
+        1543,
+        118,
+        49
+      ],
+      "confidence_score": 0.9966,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3bbd5868",
+      "pii_type": "GENERAL",
+      "text": "12)경남",
+      "bbox": [
+        640,
+        1543,
+        118,
+        49
+      ],
+      "confidence_score": 0.9852,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3466c52c",
+      "pii_type": "GENERAL",
+      "text": "13)제주",
+      "bbox": [
+        785,
+        1543,
+        118,
+        49
+      ],
+      "confidence_score": 0.9839,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_6ae85c0a",
+      "pii_type": "GENERAL",
+      "text": "14)광주",
+      "bbox": [
+        926,
+        1549,
+        116,
+        43
+      ],
+      "confidence_score": 0.9971,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_858302bb",
+      "pii_type": "GENERAL",
+      "text": "15)우체국",
+      "bbox": [
+        1068,
+        1549,
+        142,
+        43
+      ],
+      "confidence_score": 0.9663,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_511799c4",
+      "pii_type": "GENERAL",
+      "text": "16)산업",
+      "bbox": [
+        1230,
+        1546,
+        118,
+        49
+      ],
+      "confidence_score": 0.9995,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_acb7c77e",
+      "pii_type": "GENERAL",
+      "text": "17)새마을금고",
+      "bbox": [
+        1361,
+        1543,
+        202,
+        52
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7835931f",
+      "pii_type": "GENERAL",
+      "text": "18)신협",
+      "bbox": [
+        1566,
+        1543,
+        118,
+        49
+      ],
+      "confidence_score": 0.9053,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f8405a66",
+      "pii_type": "GENERAL",
+      "text": "19)KEB하나은행(구",
+      "bbox": [
+        1691,
+        1539,
+        267,
+        50
+      ],
+      "confidence_score": 0.9979,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_44f7e3fb",
+      "pii_type": "GENERAL",
+      "text": "외환은행)",
+      "bbox": [
+        1948,
+        1543,
+        139,
+        43
+      ],
+      "confidence_score": 0.9986,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_9f068b15",
+      "pii_type": "GENERAL",
+      "text": "2회이후",
+      "bbox": [
+        234,
+        1628,
+        165,
+        53
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_fb66f3d1",
+      "pii_type": "GENERAL",
+      "text": "자동이체신청",
+      "bbox": [
+        402,
+        1625,
+        257,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a995d9d2",
+      "pii_type": "GENERAL",
+      "text": "1회보험료",
+      "bbox": [
+        748,
+        1625,
+        175,
+        56
+      ],
+      "confidence_score": 0.9971,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_fe22056d",
+      "pii_type": "GENERAL",
+      "text": "납입계좌정보와",
+      "bbox": [
+        919,
+        1631,
+        235,
+        49
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_043fee51",
+      "pii_type": "GENERAL",
+      "text": "모두",
+      "bbox": [
+        1154,
+        1628,
+        82,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d710a0d9",
+      "pii_type": "GENERAL",
+      "text": "동일",
+      "bbox": [
+        1226,
+        1625,
+        86,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2cbe9e9c",
+      "pii_type": "GENERAL",
+      "text": "(이체신청일",
+      "bbox": [
+        1309,
+        1625,
+        197,
+        56
+      ],
+      "confidence_score": 0.9973,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e68b6ea8",
+      "pii_type": "GENERAL",
+      "text": ":",
+      "bbox": [
+        1500,
+        1642,
+        13,
+        19
+      ],
+      "confidence_score": 0.9977,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_075a57c0",
+      "pii_type": "GENERAL",
+      "text": "5일",
+      "bbox": [
+        1582,
+        1625,
+        73,
+        53
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_723dea27",
+      "pii_type": "GENERAL",
+      "text": "□",
+      "bbox": [
+        1668,
+        1632,
+        49,
+        43
+      ],
+      "confidence_score": 0.782,
+      "confidence_grade": "MEDIUM"
+    },
+    {
+      "box_id": "box_1b6bad66",
+      "pii_type": "GENERAL",
+      "text": "10일",
+      "bbox": [
+        1714,
+        1625,
+        92,
+        53
+      ],
+      "confidence_score": 0.9988,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7e0d7269",
+      "pii_type": "GENERAL",
+      "text": "□",
+      "bbox": [
+        1813,
+        1632,
+        49,
+        39
+      ],
+      "confidence_score": 0.994,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_300fc189",
+      "pii_type": "GENERAL",
+      "text": "15일",
+      "bbox": [
+        1859,
+        1622,
+        92,
+        53
+      ],
+      "confidence_score": 0.9995,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b276c9b1",
+      "pii_type": "GENERAL",
+      "text": "□",
+      "bbox": [
+        1958,
+        1628,
+        50,
+        40
+      ],
+      "confidence_score": 0.9963,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f4c1a7ba",
+      "pii_type": "GENERAL",
+      "text": "20일",
+      "bbox": [
+        2001,
+        1619,
+        99,
+        56
+      ],
+      "confidence_score": 0.9991,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_fa801f72",
+      "pii_type": "GENERAL",
+      "text": "□",
+      "bbox": [
+        2100,
+        1622,
+        56,
+        49
+      ],
+      "confidence_score": 0.7141,
+      "confidence_grade": "MEDIUM"
+    },
+    {
+      "box_id": "box_4c3095f6",
+      "pii_type": "GENERAL",
+      "text": "25일",
+      "bbox": [
+        2149,
+        1619,
+        96,
+        56
+      ],
+      "confidence_score": 0.9994,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7a6f167e",
+      "pii_type": "GENERAL",
+      "text": ")",
+      "bbox": [
+        2248,
+        1628,
+        23,
+        37
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8efb7451",
+      "pii_type": "GENERAL",
+      "text": "은행명",
+      "bbox": [
+        254,
+        1734,
+        118,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_670f09a2",
+      "pii_type": "GENERAL",
+      "text": "으악",
+      "bbox": [
+        560,
+        1727,
+        149,
+        79
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e506deb3",
+      "pii_type": "GENERAL",
+      "text": "살려",
+      "bbox": [
+        735,
+        1727,
+        162,
+        83
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_1be6ef0d",
+      "pii_type": "GENERAL",
+      "text": "예금주",
+      "bbox": [
+        1361,
+        1734,
+        119,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_933a4b3c",
+      "pii_type": "GENERAL",
+      "text": "생년월일",
+      "bbox": [
+        1474,
+        1737,
+        138,
+        46
+      ],
+      "confidence_score": 0.9978,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_c3d95d32",
+      "pii_type": "GENERAL",
+      "text": "94.",
+      "bbox": [
+        1744,
+        1734,
+        99,
+        56
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8dbf92a3",
+      "pii_type": "GENERAL",
+      "text": "43,66",
+      "bbox": [
+        1853,
+        1734,
+        178,
+        59
+      ],
+      "confidence_score": 0.9871,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_0c47b05b",
+      "pii_type": "GENERAL",
+      "text": "계좌번호",
+      "bbox": [
+        234,
+        1859,
+        158,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_90b2480b",
+      "pii_type": "GENERAL",
+      "text": "8462-9753-2987",
+      "bbox": [
+        524,
+        1852,
+        656,
+        75
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_55cb43e4",
+      "pii_type": "GENERAL",
+      "text": "*외국인의",
+      "bbox": [
+        1368,
+        1856,
+        168,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_456c3d5e",
+      "pii_type": "GENERAL",
+      "text": "경우",
+      "bbox": [
+        1526,
+        1856,
+        89,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_de8de947",
+      "pii_type": "GENERAL",
+      "text": "영문명 :",
+      "bbox": [
+        1645,
+        1853,
+        142,
+        56
+      ],
+      "confidence_score": 0.9909,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_38152057",
+      "pii_type": "GENERAL",
+      "text": "국적 :",
+      "bbox": [
+        2146,
+        1849,
+        109,
+        56
+      ],
+      "confidence_score": 0.8789,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ecb032d4",
+      "pii_type": "GENERAL",
+      "text": "예금주명",
+      "bbox": [
+        237,
+        1981,
+        152,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_696b7a35",
+      "pii_type": "이름",
+      "text": "한예슬",
+      "bbox": [
+        551,
+        1975,
+        204,
+        82
+      ],
+      "confidence_score": 0.8938,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ec0a7409",
+      "pii_type": "GENERAL",
+      "text": "이체 신청일",
+      "bbox": [
+        1394,
+        1975,
+        192,
+        56
+      ],
+      "confidence_score": 0.9995,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ef2e8a22",
+      "pii_type": "GENERAL",
+      "text": "□5일|",
+      "bbox": [
+        1694,
+        1975,
+        116,
+        56
+      ],
+      "confidence_score": 0.8963,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_dae7b2af",
+      "pii_type": "GENERAL",
+      "text": "10일",
+      "bbox": [
+        1846,
+        1975,
+        92,
+        52
+      ],
+      "confidence_score": 0.9938,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_32dbb2a7",
+      "pii_type": "GENERAL",
+      "text": "□15일",
+      "bbox": [
+        1942,
+        1975,
+        125,
+        49
+      ],
+      "confidence_score": 0.9192,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_6216c944",
+      "pii_type": "GENERAL",
+      "text": "□20일",
+      "bbox": [
+        2067,
+        1975,
+        128,
+        52
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_6293d012",
+      "pii_type": "GENERAL",
+      "text": "□25일",
+      "bbox": [
+        2205,
+        1975,
+        119,
+        49
+      ],
+      "confidence_score": 0.9785,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_a021cb48",
+      "pii_type": "GENERAL",
+      "text": "이체신청",
+      "bbox": [
+        244,
+        2090,
+        138,
+        46
+      ],
+      "confidence_score": 0.9987,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ae584795",
+      "pii_type": "GENERAL",
+      "text": "성명 :",
+      "bbox": [
+        494,
+        2103,
+        106,
+        53
+      ],
+      "confidence_score": 0.9749,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_01964ecf",
+      "pii_type": "이름",
+      "text": "한예슬",
+      "bbox": [
+        613,
+        2097,
+        218,
+        79
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_23ec8ea4",
+      "pii_type": "GENERAL",
+      "text": "서명:",
+      "bbox": [
+        920,
+        2100,
+        102,
+        53
+      ],
+      "confidence_score": 0.9795,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_dcbc9355",
+      "pii_type": "GENERAL",
+      "text": "(계약자)",
+      "bbox": [
+        237,
+        2126,
+        152,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b8d93a14",
+      "pii_type": "GENERAL",
+      "text": "성명",
+      "bbox": [
+        494,
+        2209,
+        86,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d847b5db",
+      "pii_type": "GENERAL",
+      "text": ":",
+      "bbox": [
+        574,
+        2222,
+        13,
+        20
+      ],
+      "confidence_score": 0.9987,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_fc69e615",
+      "pii_type": "GENERAL",
+      "text": "서명:",
+      "bbox": [
+        916,
+        2205,
+        106,
+        50
+      ],
+      "confidence_score": 0.9882,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_41f78a7d",
+      "pii_type": "GENERAL",
+      "text": "*",
+      "bbox": [
+        158,
+        2242,
+        23,
+        23
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_557cae0b",
+      "pii_type": "GENERAL",
+      "text": "계약자와",
+      "bbox": [
+        175,
+        2228,
+        155,
+        56
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_223ec745",
+      "pii_type": "GENERAL",
+      "text": "예금주가",
+      "bbox": [
+        326,
+        2232,
+        139,
+        46
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7c40df2a",
+      "pii_type": "GENERAL",
+      "text": "*외국인의경우",
+      "bbox": [
+        1375,
+        2248,
+        224,
+        46
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_abf942ac",
+      "pii_type": "GENERAL",
+      "text": "영문명 :",
+      "bbox": [
+        1652,
+        2242,
+        131,
+        56
+      ],
+      "confidence_score": 0.9953,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_da043635",
+      "pii_type": "GENERAL",
+      "text": "국적:",
+      "bbox": [
+        2149,
+        2242,
+        106,
+        56
+      ],
+      "confidence_score": 0.93,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_694d9524",
+      "pii_type": "GENERAL",
+      "text": "다른경우",
+      "bbox": [
+        234,
+        2275,
+        155,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7f42d03b",
+      "pii_type": "GENERAL",
+      "text": "계약자와의",
+      "bbox": [
+        491,
+        2298,
+        172,
+        46
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_e1365734",
+      "pii_type": "GENERAL",
+      "text": "관계",
+      "bbox": [
+        663,
+        2291,
+        85,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f10035f9",
+      "pii_type": "GENERAL",
+      "text": ":",
+      "bbox": [
+        745,
+        2308,
+        13,
+        19
+      ],
+      "confidence_score": 0.9986,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_36306ea5",
+      "pii_type": "GENERAL",
+      "text": "2회",
+      "bbox": [
+        181,
+        2370,
+        76,
+        53
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7d5e203b",
+      "pii_type": "GENERAL",
+      "text": "이후",
+      "bbox": [
+        251,
+        2370,
+        82,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_ff963393",
+      "pii_type": "GENERAL",
+      "text": "자동이체일에",
+      "bbox": [
+        329,
+        2372,
+        209,
+        51
+      ],
+      "confidence_score": 0.9991,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_60f225ab",
+      "pii_type": "GENERAL",
+      "text": "미납인",
+      "bbox": [
+        537,
+        2367,
+        116,
+        56
+      ],
+      "confidence_score": 0.9514,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7a44aef8",
+      "pii_type": "GENERAL",
+      "text": "경우",
+      "bbox": [
+        646,
+        2367,
+        86,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b1021d7a",
+      "pii_type": "GENERAL",
+      "text": "5일자",
+      "bbox": [
+        722,
+        2367,
+        109,
+        56
+      ],
+      "confidence_score": 0.9998,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_56c26f55",
+      "pii_type": "GENERAL",
+      "text": "간격으로",
+      "bbox": [
+        821,
+        2364,
+        151,
+        56
+      ],
+      "confidence_score": 0.9989,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_bcdd4e32",
+      "pii_type": "GENERAL",
+      "text": "재청구되며",
+      "bbox": [
+        963,
+        2364,
+        184,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_72791ef1",
+      "pii_type": "GENERAL",
+      "text": "보험료는",
+      "bbox": [
+        1137,
+        2360,
+        152,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_7ff4f3dd",
+      "pii_type": "GENERAL",
+      "text": "합산이체",
+      "bbox": [
+        1279,
+        2360,
+        148,
+        56
+      ],
+      "confidence_score": 0.9997,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2e365409",
+      "pii_type": "GENERAL",
+      "text": "됩니다.",
+      "bbox": [
+        1417,
+        2360,
+        126,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_6af4d85b",
+      "pii_type": "GENERAL",
+      "text": "인출일이",
+      "bbox": [
+        1539,
+        2360,
+        149,
+        56
+      ],
+      "confidence_score": 0.9967,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_59d75d77",
+      "pii_type": "GENERAL",
+      "text": "휴일인",
+      "bbox": [
+        1678,
+        2360,
+        119,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_8d09aae6",
+      "pii_type": "GENERAL",
+      "text": "경우",
+      "bbox": [
+        1787,
+        2360,
+        85,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f9ead093",
+      "pii_type": "GENERAL",
+      "text": "익영업일에",
+      "bbox": [
+        1862,
+        2360,
+        185,
+        56
+      ],
+      "confidence_score": 0.9995,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_9ae0d3bf",
+      "pii_type": "GENERAL",
+      "text": "인출됩니다.",
+      "bbox": [
+        2040,
+        2360,
+        188,
+        56
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f70f656f",
+      "pii_type": "GENERAL",
+      "text": "준법감시인",
+      "bbox": [
+        204,
+        3389,
+        192,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_233ff245",
+      "pii_type": "GENERAL",
+      "text": "확인필",
+      "bbox": [
+        386,
+        3385,
+        118,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_2719d128",
+      "pii_type": "GENERAL",
+      "text": "제",
+      "bbox": [
+        494,
+        3389,
+        53,
+        52
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_f1f94aca",
+      "pii_type": "GENERAL",
+      "text": "21-00543호",
+      "bbox": [
+        534,
+        3385,
+        218,
+        53
+      ],
+      "confidence_score": 0.9992,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_72116f91",
+      "pii_type": "GENERAL",
+      "text": "발행일자",
+      "bbox": [
+        1516,
+        3382,
+        139,
+        53
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_d5943545",
+      "pii_type": "GENERAL",
+      "text": ":",
+      "bbox": [
+        1642,
+        3392,
+        23,
+        26
+      ],
+      "confidence_score": 0.9994,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_6917c81c",
+      "pii_type": "GENERAL",
+      "text": "(01)",
+      "bbox": [
+        2113,
+        3379,
+        79,
+        49
+      ],
+      "confidence_score": 0.9999,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_19fb0c8d",
+      "pii_type": "GENERAL",
+      "text": "청약일자",
+      "bbox": [
+        768,
+        3409,
+        175,
+        56
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_3bc345a8",
+      "pii_type": "GENERAL",
+      "text": ":",
+      "bbox": [
+        946,
+        3422,
+        23,
+        29
+      ],
+      "confidence_score": 0.9977,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_059b086c",
+      "pii_type": "GENERAL",
+      "text": "8765",
+      "bbox": [
+        979,
+        3412,
+        148,
+        62
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_890dfc48",
+      "pii_type": "GENERAL",
+      "text": "년 43 월",
+      "bbox": [
+        1141,
+        3409,
+        187,
+        59
+      ],
+      "confidence_score": 0.9313,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_145a5dc7",
+      "pii_type": "GENERAL",
+      "text": "21 일",
+      "bbox": [
+        1345,
+        3412,
+        119,
+        49
+      ],
+      "confidence_score": 0.982,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_61ce9fd2",
+      "pii_type": "GENERAL",
+      "text": "2/6",
+      "bbox": [
+        2251,
+        3405,
+        116,
+        53
+      ],
+      "confidence_score": 0.9987,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_92850f5a",
+      "pii_type": "GENERAL",
+      "text": "(확인일자 :",
+      "bbox": [
+        277,
+        3435,
+        191,
+        56
+      ],
+      "confidence_score": 0.9852,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_b66b38d4",
+      "pii_type": "GENERAL",
+      "text": ")",
+      "bbox": [
+        649,
+        3441,
+        23,
+        40
+      ],
+      "confidence_score": 1.0,
+      "confidence_grade": "HIGH"
+    },
+    {
+      "box_id": "box_708d7dd7",
+      "pii_type": "GENERAL",
+      "text": "청약서사용가능일:",
+      "bbox": [
+        1516,
+        3425,
+        264,
+        49
+      ],
+      "confidence_score": 0.9583,
+      "confidence_grade": "HIGH"
+    }
+  ]
+}
