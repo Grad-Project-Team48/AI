@@ -3,12 +3,18 @@ import cv2
 import numpy as np
 import re
 import io
+import boto3
 import torch
 import uuid
 import time
 import requests
 import base64
 import json
+import regex
+from io import BytesIO
+from pydantic import BaseModel
+from typing import List, Optional
+from ultralytics import YOLO
 from fastapi import FastAPI, UploadFile, File, Query
 from fastapi.responses import JSONResponse
 from paddleocr import PaddleOCR
@@ -20,9 +26,31 @@ app = FastAPI(title="Capstone AI Masking Engine (Local Server)")
 ocr_engine = None
 nlp_engine = None
 
-# 🚨 네이버 콘솔 발급 URL과 시크릿 키
+# 네이버 콘솔 발급 URL과 시크릿 키
 CLOVA_API_URL = "https://jlf9hkl0dd.apigw.ntruss.com/custom/v1/51376/396c976e55619a6b93abf0810945f904472eeb4bf0a05d9c80fcb18a55c1187d/general"
 CLOVA_SECRET_KEY = "ZHBtVmRabGtHSkhhTnN2cmpSR0xYR0JVTndXb1hGcmc="
+
+# 데이터 명세서, 백 <-> AI
+class PageInfo(BaseModel):
+    page_number: int
+    image_key: str
+    width: int
+    height: int
+
+class DetectRequest(BaseModel):
+    job_id: int
+    document_id: int
+    ocr_engine: str
+    pages: List[PageInfo]
+
+s3_client = boto3.client(
+    's3',
+    endpoint_url='http://localhost:9000', # 중요: MinIO 주소
+    aws_access_key_id='minioadmin',       # 팀원 settings.py 기본값
+    aws_secret_access_key='minioadmin',   # 팀원 settings.py 기본값
+    region_name='ap-northeast-2'
+)
+BUCKET_NAME = "documents" # settings.py에 정의된 버킷 이름
 
 def run_clova_adapter(orig_img):
     t0 = time.perf_counter()
@@ -76,7 +104,7 @@ def get_nlp_engine():
     global nlp_engine
     if nlp_engine is None:
         model_name = "ParkJunSeong/PIILOT_NER_Model"
-        print(f"🧠 [시스템] '{model_name}' 로드 중... (KoELECTRA 기반)")
+        print(f"[모델] '{model_name}' 로드 중")
         try:
             tokenizer = AutoTokenizer.from_pretrained(model_name)
             model = AutoModelForTokenClassification.from_pretrained(model_name)
@@ -86,19 +114,17 @@ def get_nlp_engine():
                 tokenizer=tokenizer,
                 aggregation_strategy="simple"
             )
-            print("✅ [성공] AI 뇌가 정상적으로 이식되었습니다!")
         except Exception as e:
-            print(f"❌ 로드 실패: {e}")
-            print("🔄 [보험] seungkukim 모델로 전환합니다.")
-            nlp_engine = pipeline("token-classification", model="seungkukim/korean-pii-masking", aggregation_strategy="simple")
-    return nlp_engine
+            print(f"NLP 모델 로드에 실패했습니다: {e}")
+        
+        return nlp_engine
 
 def get_ocr():
     global ocr_engine
     if ocr_engine is None:
         ocr_engine = PaddleOCR(
             lang='korean',
-            use_gpu=False, # 로컬 테스트용이므로 CPU 모드로 안전하게 구동
+            use_gpu=True, # CPU로 구동시 False로 바꾸기
             enable_mkldnn=False,
             det_limit_side_len=1536,
             det_db_unclip_ratio=1.8,
@@ -106,13 +132,6 @@ def get_ocr():
             drop_score=0.1
         )
     return ocr_engine
-
-def detect_regex_patterns(text):
-    rrn_pattern = r'\d{6}-\d{7}'
-    phone_pattern = r'01[016789]-\d{3,4}-\d{4}'
-    if re.search(rrn_pattern, text): return "주민등록번호"
-    if re.search(phone_pattern, text): return "휴대전화번호"
-    return "GENERAL"
 
 def run_paddle_adapter(orig_img):
     img_array = np.array(orig_img)
@@ -140,138 +159,300 @@ def run_paddle_adapter(orig_img):
             })
     return standardized_results, prep_time, ocr_time
 
-@app.post("/api/v1/analyze-image")
-def analyze_image(
-    file: UploadFile = File(None),
-    engine: str = Query("CLOVA"),
-    document_id: int = Query(999),
-    page_number: int = Query(1)
-):
+@app.post("/detect")
+def analyze_image(payload: DetectRequest):
     start_time = time.perf_counter()
+    all_regions = [] # 백에 보낼 최종 데이터
 
     try:
-        if file:
-            contents = file.file.read()
-            orig_img = Image.open(io.BytesIO(contents)).convert("RGB")
-            orig_img = ImageOps.exif_transpose(orig_img)
-        else:
-            return JSONResponse(status_code=400, content={"message": "이미지가 없습니다."})
-
-        if engine.lower() == "clova":
-            print("사용 OCR 엔진 : Naver Clova")
-            raw_results, prep_time, ocr_time = run_clova_adapter(orig_img)
-        else:
-            print("사용 OCR 엔진 : PaddleOCR")
-            raw_results, prep_time, ocr_time = run_paddle_adapter(orig_img)
-
-        # NLP 분석
-        t_nlp = time.perf_counter()
-        full_text = " ".join([item["text"] for item in raw_results])
-        nlp = get_nlp_engine()
-        ner_results = []
-        chunk_size = 500
-        for i in range(0, len(full_text), chunk_size):
-            chunk = full_text[i : i + chunk_size]
-            ner_results.extend(nlp(chunk))
-
-        label_map = {
-            "p_nm": "이름", "p_rrn": "주민등록번호", "p_ph": "휴대전화번호",
-            "p_em": "이메일", "p_add": "상세주소", "p_ip": "IP주소",
-            "p_acn": "계좌번호", "p_pp": "여권번호"
-        }
-
-        found_pii_words = []
-        for entity in ner_results:
-            raw_label = entity.get('entity_group') or entity.get('entity')
-            word = entity['word'].replace('##', '').strip()
-            score = entity['score']
-
-            if raw_label in label_map and score > 0.4 and len(word) > 1:
-                system_label = label_map[raw_label]
-                if not any(p['word'] == word for p in found_pii_words):
-                    found_pii_words.append({"word": word, "label": system_label})
-
-        nlp_time = time.perf_counter() - t_nlp
-        print(f"찾은 개인정보: {found_pii_words}")
-
-        # 역추론 매칭 로직
-        t2 = time.perf_counter()
-        detections = []
-        for item in raw_results:
-            raw_bbox = item["raw_bbox"]
-            text = item["text"]
-            confidence = item["confidence"]
-
-            x_coords = [point[0] for point in raw_bbox]
-            y_coords = [point[1] for point in raw_bbox]
-            x_min, x_max = int(min(x_coords)), int(max(x_coords))
-            y_min, y_max = int(min(y_coords)), int(max(y_coords))
-            clean_bbox = [x_min, y_min, x_max - x_min, y_max - y_min]
-
-            p_type = detect_regex_patterns(text)
-
-            if p_type == "GENERAL":
-                for pii in found_pii_words:
-                    if pii["word"] in text:
-                        p_type = pii["label"]
-                        break
-
-            c_grade = "HIGH" if (p_type != "GENERAL" or confidence >= 0.85) else ("MEDIUM" if confidence >= 0.4 else "LOW")
-
-            detections.append({
-                "box_id": f"box_{uuid.uuid4().hex[:8]}",
-                "pii_type": p_type,
-                "text": text,
-                "bbox": clean_bbox,
-                "confidence_score": round(confidence, 4),
-                "confidence_grade": c_grade
-            })
-        parse_time = time.perf_counter() - t2
-
-        # 시각화 및 저장
-        t3 = time.perf_counter()
-        vis_img = cv2.cvtColor(np.array(orig_img), cv2.COLOR_RGB2BGR)
-        for det in detections:
-            x, y, w, h = det["bbox"]
-            pii_type = det["pii_type"]
-
-            if pii_type != "GENERAL":
-                color = (0, 0, 200) # 개인정보 (빨강)
-                thickness = 5
-            else:
-                color = (0, 180, 0) # 일반 텍스트 (초록)
-                thickness = 2
-            cv2.rectangle(vis_img, (x, y), (x + w, y + h), color, thickness)
-
-        output_filename = f"result_doc_{document_id}_page_{page_number}.jpg"
-        cv2.imwrite(output_filename, vis_img)
-        vis_time = time.perf_counter() - t3
+        engine = payload.ocr_engine
         
-        total_time = round(time.perf_counter() - start_time, 3)
+        for page in payload.pages:
+            try:
+                s3_response = s3_client.get_object(Bucket=BUCKET_NAME, Key=page.image_key)
+                image_bytes = s3_response['Body'].read()
 
-        print(f"\n" + "="*40)
-        print(f" 성능 분석 (Doc: {document_id})")
-        print(f" 1. OpenCV 전처리 : {prep_time:.3f} 초")
-        print(f" 2. OCR  : {ocr_time:.3f} 초")
-        print(f" 3. NLP 분석: {nlp_time + parse_time:.3f} 초")
-        print(f" 4. 이미지 저장   : {vis_time:.3f} 초")
-        print(f" 총 소요 시간     : {total_time:.3f} 초 | 발견: {len(detections)}개")
-        print("="*40 + "\n")
+                orig_img = Image.open(BytesIO(image_bytes)).convert("RGB")
+                orig_img = ImageOps.exif_transpose(orig_img)
+            
+            except Exception as e:
+                print(f"이미지 로드 실패 (키 : {page.image_key}): {e}")
+                continue 
+
+            if engine.lower() == "clova":
+                print("사용 OCR 엔진 : Naver Clova")
+                raw_results, prep_time, ocr_time = run_clova_adapter(orig_img)
+            else:
+                print("사용 OCR 엔진 : PaddleOCR")
+                raw_results, prep_time, ocr_time = run_paddle_adapter(orig_img)
+
+            # ==========================================
+            # Step 1. 텍스트 직렬화 및 인덱스 매핑
+            # ==========================================
+            full_text = ""
+            char_to_box_map = [] # 글자 인덱스가 원래 어떤 박스 번호인지 추적
+
+            for box_idx, item in enumerate(raw_results):
+                text = item["text"]
+                start_char_idx = len(full_text)
+                full_text += text + " "
+                end_char_idx = len(full_text)
+                
+                # 해당 글자 길이만큼 현재 박스 번호(box_idx)를 기록
+                char_to_box_map.extend([box_idx] * (end_char_idx - start_char_idx))
+
+            # ==========================================
+            # Step 2. 병렬 탐지 (Parallel Detection)
+            # ==========================================
+            detected_entities = [] # {"label": "", "start": 0, "end": 0, "grade": ""}
+
+            # 2-1. 정규식 스윕
+            regex_results = regex.extract_all_pii(full_text) 
+            for res in regex_results:
+                detected_entities.append({
+                    "label": res["label"],
+                    "start": res["start"],
+                    "end": res["end"],
+                    "grade": "HIGH",
+                    "score": 0.99 # 정규식에 걸리면 99% 확신
+                })
+
+            # ==========================================
+            # Step 2-2. NLP 스윕 (MEDIUM)
+            # ==========================================
+            t_nlp = time.perf_counter()
+            nlp = get_nlp_engine()
+            
+            label_map = {
+                "p_nm": "이름", "p_add": "상세주소", "p_acn": "계좌번호"
+            }
+
+            # 오버래핑 청크 (Sliding Window) 도입: 단어/문맥 절단 방어
+            ner_raw_results = []
+            chunk_size = 500
+            stride = 400 # 400글자씩 전진하며 500글자를 읽음 (100글자는 겹치게)
+
+            for i in range(0, len(full_text), stride):
+                chunk = full_text[i : i + chunk_size]
+                chunk_results = nlp(chunk)
+                for entity in chunk_results:
+                    # 청크(Chunk) 단위로 쪼개졌던 인덱스를 전체 텍스트 기준(i)으로 원상 복구
+                    entity["start"] += i
+                    entity["end"] += i
+                    ner_raw_results.append(entity)
+
+            for entity in ner_raw_results:
+                raw_label = entity.get('entity_group') or entity.get('entity')
+                score = entity['score']
+                clean_word = entity.get('word', '').replace('##', '').strip()
+                
+                # OCR 순서 꼬임(Y축 역전)에 대비해 Threshold를 0.4으로 넉넉하게 하향
+                if raw_label in label_map and score >= 0.5:
+
+                    # 가짜 계좌번호(생년월일 등) 입구컷 후처리 로직
+                    if label_map[raw_label] == "계좌번호":
+                        # 특수문자(., - 등) 다 떼고 순수 숫자만 추출
+                        digits_only = re.sub(r'\D', '', clean_word)
+                        
+                        if len(digits_only) < 8:
+                            continue
+                    
+                    # 토크나이저 Offset 버그 보정 로직
+                    actual_len = len(clean_word.replace(" ", ""))
+                    sliced_text = full_text[entity["start"]:entity["end"]]
+                    sliced_len = len(sliced_text.replace(" ", ""))
+                    
+                    compensated_end = entity["end"]
+                    
+                    if sliced_len < actual_len:
+                        compensated_end += (actual_len - sliced_len)
+                        compensated_end = min(compensated_end, len(full_text))
+
+                    detected_entities.append({
+                        "label": label_map[raw_label],
+                        "word": clean_word,
+                        "start": entity["start"],
+                        "end": compensated_end,
+                        "grade": "MEDIUM",
+                        "score": float(score)
+                    })
+            nlp_time = time.perf_counter() - t_nlp
+
+            # ==========================================
+            # Step 2-3. label propagation
+            # ==========================================
+            # AI가 문맥을 통해 한 번이라도 확실하게 찾은 단어(이름 등) 수집
+            propa_score = 0.6
+            propagated_words = {}
+            for ent in detected_entities:
+                # 정규식이 아닌 NLP(MEDIUM)가 찾은 2글자 이상의 의미 있는 단어만 타겟팅
+                if ent["grade"] == "MEDIUM" and "word" in ent:
+                    word = ent["word"]
+                    if len(word) >= 2 and word not in propagated_words:
+                        propagated_words[word] = ent["label"]
+            
+            # 수집된 단어들을 full_text 전체에서 다시 검색하여 놓친 인덱스 강제 추가
+            for word, label in propagated_words.items():
+                # 정규식으로 전체 텍스트에서 해당 단어의 모든 등장 위치(Start~End)를 찾음
+                for match in re.finditer(re.escape(word), full_text):
+                    detected_entities.append({
+                        "label": label,
+                        "word": word,
+                        "start": match.start(),
+                        "end": match.end(),
+                        "grade": "MEDIUM",
+                        "score": propa_score # 전파된 엔티티의 기본 보정 점수
+                    })
+
+            # ==========================================
+            # Step 3. 충돌 병합 (NMS)
+            # ==========================================
+            # 우선순위: 1.정규식(HIGH) > 2.시작위치 > 3.원본NER(score != 0.6) > 4.글자길이
+            detected_entities.sort(
+                key=lambda x: (
+                    x["grade"] != "HIGH",      # 1. 정규식이 무조건 1등 (False가 0이므로 앞섬)
+                    x["start"],                # 2. 텍스트 시작 인덱스 순서대로
+                    x["score"] == 0.6,         # 3. 원본 NER 우선! (전파된 점수 0.6이면 True(1)가 되어 뒤로 밀림)
+                    -(x["end"] - x["start"])   # 4. 위 조건이 다 똑같으면 길이가 긴 놈 우선
+                )
+            )
+            
+            final_entities = []
+            for current in detected_entities:
+                is_overlapping = False
+                for kept in final_entities:
+                    # 1. 겹치는 구간(교집합)의 시작과 끝 인덱스 계산
+                    overlap_start = max(current["start"], kept["start"])
+                    overlap_end = min(current["end"], kept["end"])
+                    
+                    # 2. 인덱스상으로 겹치는 부분이 존재한다면?
+                    if overlap_start < overlap_end:
+                        # 3. 겹치는 부분의 실제 텍스트를 추출
+                        overlap_text = full_text[overlap_start:overlap_end]
+                        
+                        # 4. 핵심 방어 로직: 겹치는 텍스트가 단순 공백(띄어쓰기)이 아닐 때만 진짜 충돌로 간주
+                        if overlap_text.strip() != "":
+                            is_overlapping = True
+                            break
+                
+                if not is_overlapping:
+                    final_entities.append(current)
+
+            # ==========================================
+            # Step 4. 역추론 박스 병합 (Reverse Mapping & Box Merging)
+            # ==========================================
+            t2 = time.perf_counter()
+            detections = []
+            
+            for ent in final_entities:
+                start_idx = ent["start"]
+                end_idx = ent["end"] - 1 # 마지막 글자 인덱스
+                
+                # 인덱스 방어 로직
+                if start_idx >= len(char_to_box_map) or end_idx >= len(char_to_box_map):
+                    continue
+                    
+                # 이 엔티티가 포함된 모든 원본 박스 번호를 가져옴 (중복 제거)
+                involved_box_indices = list(set(char_to_box_map[start_idx:end_idx+1]))
+                if not involved_box_indices:
+                    continue 
+                # 띄어쓰기(공백) 때문에 박스 인덱스가 공란인 경우 배제 로직 추가 가능
+                
+                # 관련된 모든 박스들의 좌표를 모아서 가장 큰 Bounding Box 생성
+                all_x = []
+                all_y = []
+                for b_idx in involved_box_indices:
+                    box_coords = raw_results[b_idx]["raw_bbox"]
+                    all_x.extend([pt[0] for pt in box_coords])
+                    all_y.extend([pt[1] for pt in box_coords])
+                    
+                merged_x_min = int(min(all_x))
+                merged_y_min = int(min(all_y))
+                merged_x_max = int(max(all_x))
+                merged_y_max = int(max(all_y))
+                
+                clean_bbox = [merged_x_min, merged_y_min, merged_x_max - merged_x_min, merged_y_max - merged_y_min]
+                
+                # 추출된 텍스트 복원
+                extracted_text = ent.get("word") if ent.get("word") else full_text[start_idx:end_idx+1]
+
+                detections.append({
+                    "box_id": f"box_{uuid.uuid4().hex[:8]}",
+                    "pii_type": ent["label"],
+                    "text": extracted_text.strip(),
+                    "bbox": clean_bbox,
+                    "confidence_score": round(ent["score"], 4),
+                    "confidence_grade": ent["grade"]
+                })
+                
+            parse_time = time.perf_counter() - t2
+
+            # ==========================================
+            # Step 5. 이미지 비전 탐지 (Track A: 얼굴 등 객체 탐지)
+            # ==========================================
+            t_vision = time.perf_counter()
+            
+            # 1. 사전 학습된 YOLOv8 Face 모델 로드 
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            model_path = os.path.join(current_dir, "yolov8n-face.pt")
+            face_model = YOLO(model_path)
+            
+            # 2. YOLO 추론 수행 (conf=0.5 이상만 탐지)
+            face_results = face_model(orig_img, conf=0.5)
+            
+            # 3. 탐지된 얼굴 좌표를 기존 텍스트 detections 리스트에 통합
+            for box in face_results[0].boxes:
+                # [x1, y1, x2, y2] 좌표 반환
+                x1, y1, x2, y2 = box.xyxy[0].tolist()
+                w = x2 - x1
+                h = y2 - y1
+                score = float(box.conf[0])
+                
+                detections.append({
+                    "box_id": f"box_{uuid.uuid4().hex[:8]}",
+                    "pii_type": "얼굴", 
+                    "text": "[FACE_REDACTED]", 
+                    "bbox": [int(x1), int(y1), int(w), int(h)],
+                    "confidence_score": round(score, 4),
+                    "confidence_grade": "HIGH"
+                })
+                
+            vision_time = time.perf_counter() - t_vision
+
+            # ==========================================
+            # Step 6. 백 <-> AI 통합
+            # ==========================================
+            img_w = page.width if page.width > 0 else orig_img.width
+            img_h = page.height if page.height > 0 else orig_img.height
+
+            for det in detections:
+                x, y, w, h = det["bbox"]
+                
+                # 백 명세에 맞춰 0~1 사이의 비율로 좌표 정규화
+                norm_x = round(x / img_w, 4)
+                norm_y = round(y / img_h, 4)
+                norm_w = round(w / img_w, 4)
+                norm_h = round(h / img_h, 4)
+
+                all_regions.append({
+                    "page_number": page.page_number,
+                    "pii_type": det["pii_type"], 
+                    "original_text": det["text"],
+                    "x": norm_x,
+                    "y": norm_y,
+                    "width": norm_w,
+                    "height": norm_h
+                })
+
+        total_time = round(time.perf_counter() - start_time, 3)
+        print(f"완료. {len(all_regions)}개 탐지, 소요시간: {total_time}초")
 
         return {
-            "metadata": {
-                "document_id": document_id,
-                "page_number": page_number,
-                "processing_time_sec": total_time,
-                "saved_image": output_filename
-            },
-            "detections": detections
+            "regions": all_regions
         }
-
     except Exception as e:
         return JSONResponse(status_code=500, content={"message": str(e)})
 
 if __name__ == "__main__":
     import uvicorn
-    # reload=True 옵션으로 코드를 수정하고 저장하면 서버가 알아서 재시작됩니다.
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8001, reload=True)

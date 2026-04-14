@@ -1,4 +1,4 @@
-pip install fastapi uvicorn python-multipart paddleocr==2.7.3 pdf2image "numpy<2.0.0" request
+pip install fastapi uvicorn python-multipart opencv-python ultralytics paddlepaddle paddleocr==2.7.3 "numpy<2.0.0" requests 
 pip install torch torchvision torchaudio
 pip install transformers==4.50.3 
-파이썬 3.11.9
+# 파이썬 3.11.9

@@ -10,6 +10,7 @@ __pycache__/
 # PaddleOCR 및 Poppler 관련 라이브러리 무시
 poppler/
 models/
+paddle_models/
 
 # 기타
 *.log
