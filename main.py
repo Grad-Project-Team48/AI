@@ -117,7 +117,7 @@ def get_nlp_engine():
         except Exception as e:
             print(f"NLP 모델 로드에 실패했습니다: {e}")
         
-        return nlp_engine
+    return nlp_engine
 
 def get_ocr():
     global ocr_engine
