@@ -159,6 +159,46 @@ def run_paddle_adapter(orig_img):
             })
     return standardized_results, prep_time, ocr_time
 
+def detect_red_seals(orig_img: Image.Image):
+    # OpenCV HSV 색상 필터를 사용하여 이미지 내의 빨간색 도장(인감) BBOX 좌표를 추출
+    # 1. PIL 이미지를 OpenCV에서 쓸 수 있는 numpy 배열(BGR)로 변환
+    img_cv = cv2.cvtColor(np.array(orig_img), cv2.COLOR_RGB2BGR)
+    
+    # 2. 색상 추출에 유리한 HSV 색상 공간으로 변환
+    hsv = cv2.cvtColor(img_cv, cv2.COLOR_BGR2HSV)
+    
+    # 3. 빨간색의 범위 지정 (빨간색은 HSV 스펙트럼의 양 끝단에 걸쳐 있음)
+    lower_red1 = np.array([0, 70, 50])
+    upper_red1 = np.array([10, 255, 255])
+    lower_red2 = np.array([170, 70, 50])
+    upper_red2 = np.array([180, 255, 255])
+    
+    # 빨간색 픽셀만 하얗게(255) 남기고 나머지는 검게(0) 만드는 마스크 생성
+    mask1 = cv2.inRange(hsv, lower_red1, upper_red1)
+    mask2 = cv2.inRange(hsv, lower_red2, upper_red2)
+    mask = mask1 + mask2
+    
+    # 4. 노이즈 제거 (점 튀는 것들 없애고, 도장 안의 빈 공간 메우기)
+    kernel = np.ones((5,5), np.uint8)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel) # 자잘한 노이즈 제거
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel) # 뭉친 픽셀 구멍 메우기
+    
+    # 5. 남아있는 하얀색 덩어리들(Contours)의 외곽선 찾기
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    
+    seal_bboxes = []
+    for cnt in contours:
+        x, y, w, h = cv2.boundingRect(cnt)
+        area = w * h
+        aspect_ratio = w / float(h)
+        
+        # 6. 크기와 비율 필터링 (너무 작거나/크거나, 너무 길쭉한 노이즈 제외)
+        # 도장은 대개 정사각형(비율 0.5 ~ 2.0 사이)이며, 일정 크기 이상이어야 함
+        if 400 < area < 50000 and 0.5 < aspect_ratio < 2.0:
+            seal_bboxes.append([int(x), int(y), int(w), int(h)])
+            
+    return seal_bboxes
+
 @app.post("/detect")
 def analyze_image(payload: DetectRequest):
     start_time = time.perf_counter()
@@ -418,6 +458,25 @@ def analyze_image(payload: DetectRequest):
                 })
                 
             vision_time = time.perf_counter() - t_vision
+
+            # ==========================================
+            # Step 5-2. 도장 탐지 (OpenCV 색상 기반)
+            # ==========================================
+            t_seal = time.perf_counter()
+            seal_boxes = detect_red_seals(orig_img)
+            
+            for box in seal_boxes:
+                x, y, w, h = box
+                detections.append({
+                    "box_id": f"seal_{uuid.uuid4().hex[:8]}",
+                    "pii_type": "도장", 
+                    "text": "[SEAL_REDACTED]", 
+                    "bbox": [x, y, w, h],
+                    "confidence_score": 0.99, # 색상 기반이므로  높게 부여
+                    "confidence_grade": "HIGH"
+                })
+            seal_time = time.perf_counter() - t_seal
+            print(f"도장 탐지 완료: {len(seal_boxes)}개 발견")
 
             # ==========================================
             # Step 6. 백 <-> AI 통합
