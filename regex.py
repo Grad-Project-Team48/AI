@@ -1,6 +1,89 @@
 import re
 from datetime import datetime
 
+# 신한은행 100~161 범위 자동 생성
+shinhan_codes = [str(i) for i in range(100, 162)] + ["298", "268", "269", "155", "156", "157", "158", "159", "150", "151", "152", "153", "154", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149"]
+
+BANK_RULES = [
+    {
+        "name": "국민",
+        "keywords": ["국민", "KB", "국민은행"],
+        "rules": [
+            {"len": 10, "prefix": ["0", "9"]},
+            {"len": 11, "prefix": ["0"]},
+            {"len": 12, "sub_start": 3, "sub_len": 2, "codes": ["01", "21", "24", "05", "04", "25", "26"]},
+            {"len": 12, "sub_start": 4, "sub_len": 2, "codes": ["06", "18"]},
+            {"len": 14, "sub_start": 4, "sub_len": 2, "codes": ["92", "01", "02", "25", "37", "90"]}
+        ]
+    },
+    {
+        "name": "신한",
+        "keywords": ["신한", "조흥", "SH", "신한은행"],
+        "rules": [
+            {"len": 12, "sub_start": 0, "sub_len": 3, "codes": shinhan_codes},
+            {"len": 14, "sub_start": 0, "sub_len": 3, "codes": ["560", "561", "562"]},
+            {"len": 11, "sub_start": 3, "sub_len": 2, "codes": ["01","09","61","04","05","06","08","02","07","03","11","12","13","99"]},
+            {"len": 13, "sub_start": 3, "sub_len": 2, "codes": ["81", "82"]},
+            {"len": 14, "sub_start": 3, "sub_len": 3, "codes": ["901"]},
+            {"len": 11} # 3-2-6 형태 (과목코드 제약 없음)
+        ]
+    },
+    {
+        "name": "우리",
+        "keywords": ["우리", "WOORI", "우리은행"],
+        "rules": [
+            {"len": 13, "prefix": ["1"], "sub_start": 1, "sub_len": 3, "codes": ["006", "007", "002", "004", "003", "005"]},
+            {"len": 14, "sub_start": 9, "sub_len": 2, "codes": ["18", "92", "01", "15", "02", "12", "04", "03", "13"]},
+            {"len": 11, "sub_start": 3, "sub_len": 2, "codes": ["05", "06", "07", "08", "02", "01", "04"]},
+            {"len": 12, "sub_start": 3, "sub_len": 2, "codes": ["01", "21", "24", "05", "04", "25", "09"]}
+        ]
+    },
+    {
+        "name": "하나",
+        "keywords": ["하나", "외환", "HANA", "KEB", "하나은행"],
+        "rules": [
+            {"len": 11, "sub_start": 3, "sub_len": 2, "codes": ["13", "33", "18", "38", "19", "39", "26", "11", "22"]},
+            {"len": 12, "sub_start": 0, "sub_len": 3, "codes": ["611", "610", "620", "600", "601", "630", "621", "631"]},
+            {"len": 14, "sub_start": 12, "sub_len": 2, "codes": ["05", "07", "08", "02", "01", "04", "94", "37", "60"]}
+        ]
+    },
+    {
+        "name": "농협",
+        "keywords": ["농협", "NH", "중앙회", "지역농협", "단위농협", "축협"],
+        "rules": [
+            {"len": 11, "sub_start": 3, "sub_len": 2, "codes": ["01","02","12","06","05","17","04","10","14","21","24","34","45","47","49","59","80","28","31","43","46","79","81","86","87","88"]},
+            {"len": 12, "sub_start": 4, "sub_len": 2, "codes": ["01","02","12","06","05","17","04","10","14","21","24","34","45","47","49","59","80","28","31","43","46","79","81","86","87","88"]},
+            {"len": 13, "sub_start": 0, "sub_len": 3, "codes": ["301","302","312","306","305","317","304","310","314","321","324","334","345","347","349","359","380","028","031","043","046","079","081","086","087","088"], "suffix_in": ["1", "2"]},
+            {"len": 13, "sub_start": 0, "sub_len": 3, "codes": ["351","352","356","355","354","360","384","394","398","028"], "suffix_in": ["3", "4", "5"]},
+            {"len": 14, "sub_start": 6, "sub_len": 2, "codes": ["64", "65", "51", "52", "56", "55", "66", "67"]},
+            {"len": 14, "sub_start": 0, "sub_len": 3, "codes": ["790", "791", "792"]}
+        ]
+    },
+    {
+        "name": "기업",
+        "keywords": ["기업", "IBK", "기업은행"],
+        "rules": [
+            {"len": 10},
+            {"len": 11},
+            {"len": 12, "sub_start": 3, "sub_len": 2, "codes": ["01","02","03","13","07","06","04"]},
+            {"len": 14, "sub_start": 9, "sub_len": 2, "codes": ["01","02","03","13","07","06","04"]}
+        ]
+    },
+    {
+        "name": "카카오뱅크",
+        "keywords": ["카카오", "카뱅", "KAKAO"],
+        "rules": [{"len": 13}]
+    },
+    {
+        "name": "토스뱅크",
+        "keywords": ["토스", "TOSS"],
+        "rules": [
+            {"len": 12, "sub_start": 0, "sub_len": 3, "codes": ["100", "150"]},
+            {"len": 12, "prefix": ["17", "19"]}
+        ]
+    }
+]
+
 def is_valid_rrn(text: str) -> bool:
     """
     주민등록번호(내/외국인) 정규식 + 유효성(날짜, 체크섬) 검증 함수
@@ -95,24 +178,6 @@ def is_valid_passport(text: str) -> bool:
         
     return True
 
-def is_valid_bank_account(text: str) -> bool:
-    # [-\.] 앞뒤로 \s*(공백 0개 이상)을 추가하여, OCR 박스 분리로 인한 띄어쓰기 극복
-    # 예: "0248- 1357- 2581" 도 완벽하게 하나로 잡음
-    bank_patterns = [
-        r"(?<!\d)\d{3}\s*[-\.]\s*\d{3}\s*[-\.]\s*\d{6}(?!\d)",       # 신한 등
-        r"(?<!\d)\d{4,6}\s*[-\.]\s*\d{2}\s*[-\.]\s*\d{6,7}(?!\d)",   # 국민, 카카오 등
-        r"(?<!\d)\d{4}\s*[-\.]\s*\d{3}\s*[-\.]\s*\d{6}(?!\d)",       # 우리 등
-        r"(?<!\d)\d{3}\s*[-\.]\s*\d{6}\s*[-\.]\s*\d{2,5}(?!\d)",     # 하나 등
-        r"(?<!\d)\d{3}\s*[-\.]\s*\d{4}\s*[-\.]\s*\d{4}\s*[-\.]\s*\d{2}(?!\d)", # 농협 등
-        r"(?<!\d)\d{4}\s*[-\.]\s*\d{4}\s*[-\.]\s*\d{4}(?!\d)"        # 토스뱅크 등
-    ]
-    
-    for pat in bank_patterns:
-        if re.search(pat, text):
-            return True
-            
-    return False
-
 def is_valid_address(text: str) -> bool:
     """
     주소 정규식 (Strict Mode)
@@ -171,72 +236,207 @@ def is_valid_birth(text: str) -> bool:
     except ValueError:
         return False
 
+def get_dynamic_keywords(clean_number: str) -> dict:
+    acc_len = len(clean_number)
+    matched_keywords = []
+
+    for bank in BANK_RULES:
+        for rule in bank["rules"]:
+            if rule["len"] != acc_len:
+                continue 
+            
+            is_match = True
+            if "prefix" in rule and not clean_number.startswith(tuple(rule["prefix"])):
+                is_match = False
+            if is_match and "sub_start" in rule:
+                start = rule["sub_start"]
+                code = clean_number[start : start + rule["sub_len"]]
+                if code not in rule["codes"]:
+                    is_match = False
+            if is_match and "suffix_in" in rule and clean_number[-1] not in rule["suffix_in"]:
+                is_match = False
+                    
+            if is_match:
+                matched_keywords.extend(bank["keywords"])
+                break
+
+    # 현우님의 아이디어 반영: Specific(특정 은행)과 General(범용)을 분리!
+    if matched_keywords:
+        return {
+            "specific": list(set(matched_keywords)),  # 예: ["농협", "NH", "단위농협"]
+            "general": ["계좌", "은행", "입금", "출금", "송금", "예금주"]
+        }
+    else:
+        # 매칭되는 은행이 없으면 특정 키워드는 비워두고, 범용 키워드만 넓게 줌
+        return {
+            "specific": [], 
+            "general": ["계좌", "은행", "입금", "출금", "송금", "예금주", "통장", "정산", "납부"]
+        }
+    
 def extract_all_pii(full_text: str):
     """
-    전체 텍스트(full_text)에서 모든 정규식 패턴을 스윕(Sweep)하여 
-    PII의 라벨과 위치(start, end)를 리스트로 반환합니다.
+    Track 1(Strict)과 Track 2(Loose)를 분리하여 스윕합니다.
+    - needs_2d_check가 True인 데이터는 main.py에서 물리적 거리(BBox) 검증을 받습니다.
     """
     results = []
     
-    # 0. 생년월일
-    birth_pat = re.compile(r"(?<!\d)(\d{4})([.\-\s,]+)(\d{1,2})([.\-\s,]+)(\d{1,2})(?!\d)")
-    for m in birth_pat.finditer(full_text):
-        if is_valid_birth(m.group(0)):
-            results.append({"label": "생년월일", "start": m.start(), "end": m.end()})
-            
-    # 1. 이메일
-    email_pat = re.compile(r"[a-zA-Z0-9._%+-]+\s*@\s*[a-zA-Z0-9.-]+\s*\.\s*[a-zA-Z]{2,}")
-    for m in email_pat.finditer(full_text):
-        results.append({"label": "이메일", "start": m.start(), "end": m.end()})
+    # 🌟 [통합 방어막] 모든 Track 1(확실한 PII)이 차지한 영토를 기록 (Cross-collision 완벽 차단)
+    global_strict_spans = []
+
+    # =========================================================
+    # [1] 이메일 & IP 주소 (가장 뚜렷한 포맷 먼저 선점)
+    # =========================================================
+    email_strict_pat = re.compile(r"[a-zA-Z0-9._%+-]+\s*@\s*[a-zA-Z0-9.-]+\s*\.\s*[a-zA-Z]{2,}")
+    email_masked_pat = re.compile(r"[a-zA-Z0-9._%+\-*●xX]+\s*@\s*[a-zA-Z0-9.\-*●xX]+\s*\.\s*[a-zA-Z*●xX]{2,}")
+    
+    for m in email_strict_pat.finditer(full_text):
+        results.append({"label": "이메일", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+        global_strict_spans.append(m.span())
         
-    # 2. 휴대전화번호
-    phone_pat = re.compile(r"(?<!\d)(?:(?:01[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4})|(?:\+82[-\.\s]?1[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4}))(?!\d)")
-    for m in phone_pat.finditer(full_text):
-        if is_valid_phone(m.group(0)):
-            results.append({"label": "휴대전화번호", "start": m.start(), "end": m.end()})
+    for m in email_masked_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "이메일", "start": m.start(), "end": m.end(), "needs_2d_check": True,
+                "target_keywords": {"specific": [], "general": ["이메일", "E-mail", "Email", "메일", "전자우편"]}
+            })
 
-    # 3. 주민등록번호
-    rrn_pat = re.compile(r"(?<!\d)(\d{6})[-\s]?([1-8]\d{6})(?!\d)")
-    for m in rrn_pat.finditer(full_text):
+    octet = r"(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])"
+    ip_strict_pat = re.compile(rf"(?<![a-zA-Z0-9\.]){octet}\.{octet}\.{octet}\.{octet}(?![a-zA-Z0-9\.])")
+    ip_loose_pat = re.compile(r"(?<![\w\.])[0-9lOI]{1,3}\.[0-9lOI]{1,3}\.[*●xX0-9lOI]{1,3}\.[*●xX0-9lOI]{1,3}(?![\w\.])")
+    
+    for m in ip_strict_pat.finditer(full_text):
+        if is_valid_ip(m.group(0)):
+            results.append({"label": "IP주소", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+            global_strict_spans.append(m.span())
+            
+    for m in ip_loose_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "IP주소", "start": m.start(), "end": m.end(), "needs_2d_check": True,
+                "target_keywords": {"specific": [], "general": ["IP", "아이피", "접속", "로그", "네트워크"]}
+            })
+
+    # =========================================================
+    # [2] 주민등록번호
+    # =========================================================
+    rrn_strict_pat = re.compile(r"(?<!\d)(\d{6})[-\s]?([1-8]\d{6})(?!\d)")
+    rrn_loose_pat = re.compile(r"(?<![a-zA-Z0-9])(\d{2}[0-1]\d[0-3]\d)[-\s]?([A-Za-z1-8][A-Za-z0-9]{6})(?![a-zA-Z0-9])")
+    rrn_masked_pat = re.compile(r"(?<!\d)(\d{2}[0-1]\d[0-3]\d)[-\.\s]?([1-8][*●xX]{6})")
+
+    for m in rrn_strict_pat.finditer(full_text):
         if is_valid_rrn(m.group(0)):
-            results.append({"label": "주민등록번호", "start": m.start(), "end": m.end()})
+            results.append({"label": "주민등록번호", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+            global_strict_spans.append(m.span())
+            
+    for m in rrn_loose_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "주민등록번호", "start": m.start(), "end": m.end(), "needs_2d_check": True, 
+                "target_keywords": {"specific": [], "general": ["주민", "등록번호", "주민등록번호", "주민번호", "RRN"]}
+            })
+            
+    for m in rrn_masked_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "주민등록번호", "start": m.start(), "end": m.end(), "needs_2d_check": True, 
+                "target_keywords": {"specific": [], "general": ["주민", "등록번호", "주민등록번호", "주민번호", "RRN"]}
+            })
 
-    # 4. 여권번호
-    passport_pat = re.compile(r"(?<![A-Za-z0-9])(?:[MSRGDTmsrgdt]\d{8}|[A-Za-z]{2}\d{7})(?![A-Za-z0-9])")
-    for m in passport_pat.finditer(full_text):
+    # =========================================================
+    # [3] 휴대전화번호
+    # =========================================================
+    phone_strict_pat = re.compile(r"(?<!\d)(?:(?:01[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4})|(?:\+82[-\.\s]?1[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4}))(?!\d)")
+    phone_loose_pat = re.compile(r"(?<![a-zA-Z0-9])(?:[O0][l1I][O0][-\.\s]?[A-Za-z0-9]{3,4}[-\.\s]?[A-Za-z0-9]{4})(?![a-zA-Z0-9])")
+    
+    for m in phone_strict_pat.finditer(full_text):
+        if is_valid_phone(m.group(0)):
+            results.append({"label": "휴대전화번호", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+            global_strict_spans.append(m.span())
+            
+    for m in phone_loose_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "휴대전화번호", "start": m.start(), "end": m.end(), "needs_2d_check": True,
+                "target_keywords": {"specific": [], "general": ["전화", "휴대폰", "연락처", "H.P", "핸드폰"]}
+            })
+
+    # =========================================================
+    # [4] 여권번호
+    # =========================================================
+    passport_strict_pat = re.compile(r"(?<![A-Za-z0-9])(?:[MSRGDTmsrgdt]\d{8}|[A-Za-z]{2}\d{7})(?![A-Za-z0-9])")
+    passport_loose_pat = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{1,2}[0-9lOI*●xX]{7,8}(?![A-Za-z0-9])")
+    
+    for m in passport_strict_pat.finditer(full_text):
         if is_valid_passport(m.group(0)):
-            results.append({"label": "여권번호", "start": m.start(), "end": m.end()})
+            results.append({"label": "여권번호", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+            global_strict_spans.append(m.span())
+            
+    for m in passport_loose_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "여권번호", "start": m.start(), "end": m.end(), "needs_2d_check": True,
+                "target_keywords": {"specific": [], "general": ["여권", "Passport", "여권번호", "PP", "PASS"]}
+            })
 
-    # 5. 계좌번호 (여러 패턴을 순회하며 검색)
-    bank_patterns = [
-        r"(?<!\d)\d{3}\s*[-\.]\s*\d{3}\s*[-\.]\s*\d{6}(?!\d)",       # 신한 등
-        r"(?<!\d)\d{4,6}\s*[-\.]\s*\d{2}\s*[-\.]\s*\d{6,7}(?!\d)",   # 국민, 카카오 등
-        r"(?<!\d)\d{4}\s*[-\.]\s*\d{3}\s*[-\.]\s*\d{6}(?!\d)",       # 우리 등
-        r"(?<!\d)\d{3}\s*[-\.]\s*\d{6}\s*[-\.]\s*\d{2,5}(?!\d)",     # 하나 등
-        r"(?<!\d)\d{3}\s*[-\.]\s*\d{4}\s*[-\.]\s*\d{4}\s*[-\.]\s*\d{2}(?!\d)", # 농협 등
-        r"(?<!\d)\d{4}\s*[-\.]\s*\d{4}\s*[-\.]\s*\d{4}(?!\d)"        # 토스뱅크 등
-    ]
-    for pat in bank_patterns:
-        for m in re.finditer(pat, full_text):
-            if is_valid_bank_account(m.group(0)):
-                results.append({"label": "계좌번호", "start": m.start(), "end": m.end()})
+    # =========================================================
+    # [5] 생년월일
+    # =========================================================
+    birth_strict_pat = re.compile(r"(?<!\d)(\d{4})([.\-\s,]+)(\d{1,2})([.\-\s,]+)(\d{1,2})(?!\d)")
+    birth_loose_pat = re.compile(r"(?<!\d)(?:\d{2}[0-1]\d[0-3]\d|\d{4}[.\-\s,]+\d{1,2}[.\-\s,]+[*●xX]{1,2})(?!\d)")
+    
+    for m in birth_strict_pat.finditer(full_text):
+        if is_valid_birth(m.group(0)):
+            results.append({"label": "생년월일", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+            global_strict_spans.append(m.span())
+            
+    for m in birth_loose_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "생년월일", "start": m.start(), "end": m.end(), "needs_2d_check": True,
+                "target_keywords": {"specific": [], "general": ["생년월일", "생일", "출생", "DOB", "나이", "연령"]}
+            })
 
-    # 6. 상세주소
-    addr_pat = re.compile(
+    # =========================================================
+    # [6] 상세주소
+    # =========================================================
+    addr_strict_pat = re.compile(
         r"(([가-힣]+(시|도)|서울|인천|대전|광주|대구|울산|부산|제주|세종|경기|강원|충북|충남|전북|전남|경북|경남)\s*" 
         r"[가-힣]+(시|군|구)\s*"                                 
         r"[가-힣0-9\s]+(읍|면|동|리|로|길|가)\s*"                     
         r"\d{1,4}(?:-\d{1,4})?)"
     )
-    for m in addr_pat.finditer(full_text):
+    addr_loose_pat = re.compile(r"[가-힣]+(시|군|구)\s+[가-힣0-9\s]+(읍|면|동|리|로|길|가)\s+[*●xX\d-]+")
+    
+    for m in addr_strict_pat.finditer(full_text):
         if is_valid_address(m.group(0)):
-            results.append({"label": "상세주소", "start": m.start(), "end": m.end()})
+            results.append({"label": "상세주소", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+            global_strict_spans.append(m.span())
+            
+    for m in addr_loose_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "상세주소", "start": m.start(), "end": m.end(), "needs_2d_check": True,
+                "target_keywords": {"specific": [], "general": ["주소", "거주지", "자택", "소재지", "위치"]}
+            })
 
-    # 7. IP 주소
-    octet = r"(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])"
-    ip_pat = re.compile(rf"(?<![a-zA-Z0-9\.]){octet}\.{octet}\.{octet}\.{octet}(?![a-zA-Z0-9\.])")
-    for m in ip_pat.finditer(full_text):
-        if is_valid_ip(m.group(0)):
-            results.append({"label": "IP주소", "start": m.start(), "end": m.end()})
+    # =========================================================
+    # [7] 계좌번호 (가장 마지막에 투망을 던져 남은 숫자 덩어리 수집)
+    # =========================================================
+    # 아이엠뱅크 7자리부터 토스 14자리 가상계좌까지 포괄 (7,14로 수정 완료)
+    bank_loose_pat = re.compile(r"(?<![\d*●xX])(?:[\d*●xX][\s\-\.]*){7,14}(?![\d*●xX])")
+    
+    for m in bank_loose_pat.finditer(full_text):
+        # 🌟 이미 주민번호, 휴대전화 등 명확한 PII로 잡힌 영토는 완벽하게 피해갑니다!
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            clean_digits = re.sub(r"[\D*●xX]", "", m.group(0))
+            
+            # 현우님표 동적 키워드 핀셋 추출 ({"specific": [], "general": []} 형태 반환)
+            target_kw = get_dynamic_keywords(clean_digits) 
+            
+            results.append({
+                "label": "계좌번호", "start": m.start(), "end": m.end(),
+                "needs_2d_check": True, 
+                "target_keywords": target_kw
+            })
 
     return results

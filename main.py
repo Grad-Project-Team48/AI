@@ -52,6 +52,51 @@ s3_client = boto3.client(
 )
 BUCKET_NAME = "documents" # settings.py에 정의된 버킷 이름
 
+def get_bbox_from_indices(start_idx, end_idx, char_to_box_map, raw_results):
+    """문자열 인덱스를 바탕으로 원본 OCR 결과의 물리적 BBox 좌표를 역산합니다."""
+    end_idx = end_idx - 1
+    if start_idx >= len(char_to_box_map) or end_idx >= len(char_to_box_map):
+        return None
+        
+    involved_boxes = list(set(char_to_box_map[start_idx:end_idx+1]))
+    if not involved_boxes:
+        return None
+        
+    all_x, all_y = [], []
+    for b_idx in involved_boxes:
+        for pt in raw_results[b_idx]["raw_bbox"]:
+            all_x.append(pt[0])
+            all_y.append(pt[1])
+            
+    return [int(min(all_x)), int(min(all_y)), int(max(all_x) - min(all_x)), int(max(all_y) - min(all_y))]
+
+def check_2d_proximity(target_bbox, keywords, raw_results, threshold=300):
+    """
+    대상 BBox의 중심점과 키워드 BBox의 중심점 사이의 거리가 threshold 이내인지 확인합니다.
+    (OCR 띄어쓰기 및 대소문자 변형 방어 적용)
+    """
+    if not target_bbox or not keywords:
+        return False
+        
+    # 대상의 중심점 계산
+    cx1 = target_bbox[0] + target_bbox[2] / 2
+    cy1 = target_bbox[1] + target_bbox[3] / 2
+    
+    for item in raw_results:
+        item_text = item["text"].replace(" ", "").upper()
+        
+        # 키워드 중 하나라도 근처에 있는지 검사
+        if any(kw.replace(" ", "").upper() in item_text for kw in keywords):
+            pts = item["raw_bbox"]
+            cx2 = sum(p[0] for p in pts) / len(pts)
+            cy2 = sum(p[1] for p in pts) / len(pts)
+            
+            # 유클리디안 거리(직선 거리) 연산
+            dist = math.sqrt((cx2 - cx1)**2 + (cy2 - cy1)**2)
+            if dist <= threshold:
+                return True
+    return False
+
 def run_clova_adapter(orig_img):
     t0 = time.perf_counter()
     
@@ -230,53 +275,59 @@ def analyze_image(payload: DetectRequest):
             # Step 1. 텍스트 직렬화 및 인덱스 매핑
             # ==========================================
             full_text = ""
-            char_to_box_map = [] # 글자 인덱스가 원래 어떤 박스 번호인지 추적
+            char_to_box_map = [] 
 
             for box_idx, item in enumerate(raw_results):
-                text = item["text"]
                 start_char_idx = len(full_text)
-                full_text += text + " "
+                full_text += item["text"] + " "
                 end_char_idx = len(full_text)
-                
-                # 해당 글자 길이만큼 현재 박스 번호(box_idx)를 기록
                 char_to_box_map.extend([box_idx] * (end_char_idx - start_char_idx))
 
             # ==========================================
-            # Step 2. 병렬 탐지 (Parallel Detection)
+            # Step 2-1. 정규식 스윕 & 2D 문맥 교차 검증
             # ==========================================
-            detected_entities = [] # {"label": "", "start": 0, "end": 0, "grade": ""}
-
-            # 2-1. 정규식 스윕
+            detected_entities = [] 
             regex_results = regex.extract_all_pii(full_text) 
+            
             for res in regex_results:
-                detected_entities.append({
-                    "label": res["label"],
-                    "start": res["start"],
-                    "end": res["end"],
-                    "grade": "HIGH",
-                    "score": 0.99 # 정규식에 걸리면 99% 확신
-                })
+                if not res.get("needs_2d_check", False):
+                    # 하이패스 통과 (완벽한 형태)
+                    detected_entities.append({
+                        "label": res["label"], "start": res["start"], "end": res["end"],
+                        "grade": "HIGH", "score": 0.99 
+                    })
+                else:
+                    # 2D 검증 필요 대상군
+                    target_bbox = get_bbox_from_indices(res["start"], res["end"], char_to_box_map, raw_results)
+                    kw_dict = res.get("target_keywords", {"specific": [], "general": []})
+                    
+                    # [2D 검사 1] 특정 은행명(Specific)이 반경 300px 이내에 있는가?
+                    if kw_dict.get("specific") and check_2d_proximity(target_bbox, kw_dict["specific"], raw_results, threshold=300):
+                        detected_entities.append({
+                            "label": res["label"], "start": res["start"], "end": res["end"],
+                            "grade": "HIGH", "score": 0.90 # 은행명 일치 시 높은 신뢰도
+                        })
+                    # [2D 검사 2] 일반 키워드(General)가 반경 300px 이내에 있는가?
+                    elif kw_dict.get("general") and check_2d_proximity(target_bbox, kw_dict["general"], raw_results, threshold=300):
+                        detected_entities.append({
+                            "label": res["label"], "start": res["start"], "end": res["end"],
+                            "grade": "MEDIUM", "score": 0.60 # 범용 키워드만 있으면 애매(사용자 검수)
+                        })
+                    # [2D 검사 3] 주변에 아무 단어도 없으면 완전히 버림 (DROP)
 
             # ==========================================
             # Step 2-2. NLP 스윕 (MEDIUM)
             # ==========================================
             t_nlp = time.perf_counter()
             nlp = get_nlp_engine()
-            
-            label_map = {
-                "p_nm": "이름", "p_add": "상세주소", "p_acn": "계좌번호"
-            }
+            label_map = {"p_nm": "이름", "p_add": "상세주소", "p_acn": "계좌번호"}
 
-            # 오버래핑 청크 (Sliding Window) 도입: 단어/문맥 절단 방어
             ner_raw_results = []
             chunk_size = 500
-            stride = 400 # 400글자씩 전진하며 500글자를 읽음 (100글자는 겹치게)
+            stride = 400 
 
             for i in range(0, len(full_text), stride):
-                chunk = full_text[i : i + chunk_size]
-                chunk_results = nlp(chunk)
-                for entity in chunk_results:
-                    # 청크(Chunk) 단위로 쪼개졌던 인덱스를 전체 텍스트 기준(i)으로 원상 복구
+                for entity in nlp(full_text[i : i + chunk_size]):
                     entity["start"] += i
                     entity["end"] += i
                     ner_raw_results.append(entity)
@@ -286,146 +337,72 @@ def analyze_image(payload: DetectRequest):
                 score = entity['score']
                 clean_word = entity.get('word', '').replace('##', '').strip()
                 
-                # OCR 순서 꼬임(Y축 역전)에 대비해 Threshold를 0.4으로 넉넉하게 하향
                 if raw_label in label_map and score >= 0.5:
-
-                    # 가짜 계좌번호(생년월일 등) 입구컷 후처리 로직
                     if label_map[raw_label] == "계좌번호":
-                        # 특수문자(., - 등) 다 떼고 순수 숫자만 추출
                         digits_only = re.sub(r'\D', '', clean_word)
-                        
                         if len(digits_only) < 8:
                             continue
+                        # 🌟 현우님 기획 반영: NLP가 찾은 계좌번호는 맹신 방지를 위해 0.6으로 제한
+                        score = min(float(score), 0.60)
                     
-                    # 토크나이저 Offset 버그 보정 로직
                     actual_len = len(clean_word.replace(" ", ""))
-                    sliced_text = full_text[entity["start"]:entity["end"]]
-                    sliced_len = len(sliced_text.replace(" ", ""))
-                    
+                    sliced_len = len(full_text[entity["start"]:entity["end"]].replace(" ", ""))
                     compensated_end = entity["end"]
                     
                     if sliced_len < actual_len:
-                        compensated_end += (actual_len - sliced_len)
-                        compensated_end = min(compensated_end, len(full_text))
+                        compensated_end = min(compensated_end + (actual_len - sliced_len), len(full_text))
 
                     detected_entities.append({
-                        "label": label_map[raw_label],
-                        "word": clean_word,
-                        "start": entity["start"],
-                        "end": compensated_end,
-                        "grade": "MEDIUM",
-                        "score": float(score)
+                        "label": label_map[raw_label], "word": clean_word,
+                        "start": entity["start"], "end": compensated_end,
+                        "grade": "MEDIUM", "score": float(score)
                     })
-            nlp_time = time.perf_counter() - t_nlp
 
             # ==========================================
             # Step 2-3. label propagation
             # ==========================================
-            # AI가 문맥을 통해 한 번이라도 확실하게 찾은 단어(이름 등) 수집
-            propa_score = 0.6
-            propagated_words = {}
-            for ent in detected_entities:
-                # 정규식이 아닌 NLP(MEDIUM)가 찾은 2글자 이상의 의미 있는 단어만 타겟팅
-                if ent["grade"] == "MEDIUM" and "word" in ent:
-                    word = ent["word"]
-                    if len(word) >= 2 and word not in propagated_words:
-                        propagated_words[word] = ent["label"]
-            
-            # 수집된 단어들을 full_text 전체에서 다시 검색하여 놓친 인덱스 강제 추가
+            propagated_words = {ent["word"]: ent["label"] for ent in detected_entities if ent["grade"] == "MEDIUM" and "word" in ent and len(ent["word"]) >= 2}
             for word, label in propagated_words.items():
-                # 정규식으로 전체 텍스트에서 해당 단어의 모든 등장 위치(Start~End)를 찾음
                 for match in re.finditer(re.escape(word), full_text):
                     detected_entities.append({
-                        "label": label,
-                        "word": word,
-                        "start": match.start(),
-                        "end": match.end(),
-                        "grade": "MEDIUM",
-                        "score": propa_score # 전파된 엔티티의 기본 보정 점수
+                        "label": label, "word": word, "start": match.start(), "end": match.end(),
+                        "grade": "MEDIUM", "score": 0.6
                     })
 
             # ==========================================
             # Step 3. 충돌 병합 (NMS)
             # ==========================================
-            # 우선순위: 1.정규식(HIGH) > 2.시작위치 > 3.원본NER(score != 0.6) > 4.글자길이
-            detected_entities.sort(
-                key=lambda x: (
-                    x["grade"] != "HIGH",      # 1. 정규식이 무조건 1등 (False가 0이므로 앞섬)
-                    x["start"],                # 2. 텍스트 시작 인덱스 순서대로
-                    x["score"] == 0.6,         # 3. 원본 NER 우선! (전파된 점수 0.6이면 True(1)가 되어 뒤로 밀림)
-                    -(x["end"] - x["start"])   # 4. 위 조건이 다 똑같으면 길이가 긴 놈 우선
-                )
-            )
+            detected_entities.sort(key=lambda x: (x["grade"] != "HIGH", x["start"], x["score"] == 0.6, -(x["end"] - x["start"])))
             
             final_entities = []
             for current in detected_entities:
                 is_overlapping = False
                 for kept in final_entities:
-                    # 1. 겹치는 구간(교집합)의 시작과 끝 인덱스 계산
-                    overlap_start = max(current["start"], kept["start"])
-                    overlap_end = min(current["end"], kept["end"])
-                    
-                    # 2. 인덱스상으로 겹치는 부분이 존재한다면?
-                    if overlap_start < overlap_end:
-                        # 3. 겹치는 부분의 실제 텍스트를 추출
-                        overlap_text = full_text[overlap_start:overlap_end]
-                        
-                        # 4. 핵심 방어 로직: 겹치는 텍스트가 단순 공백(띄어쓰기)이 아닐 때만 진짜 충돌로 간주
-                        if overlap_text.strip() != "":
-                            is_overlapping = True
-                            break
-                
+                    overlap_start, overlap_end = max(current["start"], kept["start"]), min(current["end"], kept["end"])
+                    if overlap_start < overlap_end and full_text[overlap_start:overlap_end].strip() != "":
+                        is_overlapping = True
+                        break
                 if not is_overlapping:
                     final_entities.append(current)
 
             # ==========================================
             # Step 4. 역추론 박스 병합 (Reverse Mapping & Box Merging)
             # ==========================================
-            t2 = time.perf_counter()
             detections = []
-            
             for ent in final_entities:
-                start_idx = ent["start"]
-                end_idx = ent["end"] - 1 # 마지막 글자 인덱스
+                # 🌟 새롭게 만든 헬퍼 함수를 사용하여 코드가 매우 간결해짐
+                clean_bbox = get_bbox_from_indices(ent["start"], ent["end"], char_to_box_map, raw_results)
                 
-                # 인덱스 방어 로직
-                if start_idx >= len(char_to_box_map) or end_idx >= len(char_to_box_map):
-                    continue
-                    
-                # 이 엔티티가 포함된 모든 원본 박스 번호를 가져옴 (중복 제거)
-                involved_box_indices = list(set(char_to_box_map[start_idx:end_idx+1]))
-                if not involved_box_indices:
-                    continue 
-                # 띄어쓰기(공백) 때문에 박스 인덱스가 공란인 경우 배제 로직 추가 가능
-                
-                # 관련된 모든 박스들의 좌표를 모아서 가장 큰 Bounding Box 생성
-                all_x = []
-                all_y = []
-                for b_idx in involved_box_indices:
-                    box_coords = raw_results[b_idx]["raw_bbox"]
-                    all_x.extend([pt[0] for pt in box_coords])
-                    all_y.extend([pt[1] for pt in box_coords])
-                    
-                merged_x_min = int(min(all_x))
-                merged_y_min = int(min(all_y))
-                merged_x_max = int(max(all_x))
-                merged_y_max = int(max(all_y))
-                
-                clean_bbox = [merged_x_min, merged_y_min, merged_x_max - merged_x_min, merged_y_max - merged_y_min]
-                
-                # 추출된 텍스트 복원
-                extracted_text = ent.get("word") if ent.get("word") else full_text[start_idx:end_idx+1]
-
-                detections.append({
-                    "box_id": f"box_{uuid.uuid4().hex[:8]}",
-                    "pii_type": ent["label"],
-                    "text": extracted_text.strip(),
-                    "bbox": clean_bbox,
-                    "confidence_score": round(ent["score"], 4),
-                    "confidence_grade": ent["grade"]
-                })
-                
-            parse_time = time.perf_counter() - t2
+                if clean_bbox:
+                    extracted_text = ent.get("word", full_text[ent["start"]:ent["end"]])
+                    detections.append({
+                        "box_id": f"box_{uuid.uuid4().hex[:8]}",
+                        "pii_type": ent["label"],
+                        "text": extracted_text.strip(),
+                        "bbox": clean_bbox,
+                        "confidence_score": round(ent["score"], 4),
+                        "confidence_grade": ent["grade"]
+                    })
 
             # ==========================================
             # Step 5. 이미지 비전 탐지 (Track A: 얼굴 등 객체 탐지)
@@ -500,7 +477,9 @@ def analyze_image(payload: DetectRequest):
                     "x": norm_x,
                     "y": norm_y,
                     "width": norm_w,
-                    "height": norm_h
+                    "height": norm_h,
+                    "confidence_score": det["confidence_score"],
+                    "confidence_grade": det["confidence_grade"].lower(),
                 })
 
         total_time = round(time.perf_counter() - start_time, 3)
