@@ -528,7 +528,6 @@ def analyze_image(payload: DetectRequest):
                 img_w = page.width if page.width > 0 else orig_img.width
                 img_h = page.height if page.height > 0 else orig_img.height
 
-            for det in detections:
                 x, y, w, h = det["bbox"]
                 
                 # 백 명세에 맞춰 0~1 사이의 비율로 좌표 정규화
