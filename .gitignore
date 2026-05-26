@@ -16,3 +16,6 @@ paddle_models/
 *.log
 .DS_Store
 Thumbs.db
+
+test_main.py
+gen_data.py

@@ -124,9 +124,9 @@ def is_valid_phone(text: str) -> bool:
     """
     휴대전화번호 정규식 + 실무형 검증 로직 (OCR 친화적, 골드번호 허용)
     """
-    # +82 뒤에 하이픈/마침표 구분자 허용: \+82[-\.\s]?
+    # [-\.\s]? -> [-\.\s]{0,2} 로 변경하여 "- " 처럼 2개가 겹친 구분자 허용
     pattern = re.compile(
-        r"(?<!\d)(?:(?:01[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4})|(?:\+82[-\.\s]?1[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4}))(?!\d)"
+        r"(?<!\d)(?:(?:01[016789][-\.\s]{0,2}\d{3,4}[-\.\s]{0,2}\d{4})|(?:\+82[-\.\s]{0,2}1[016789][-\.\s]{0,2}\d{3,4}[-\.\s]{0,2}\d{4}))(?!\d)"
     )
     
     match = pattern.search(text)
@@ -260,7 +260,6 @@ def get_dynamic_keywords(clean_number: str) -> dict:
                 matched_keywords.extend(bank["keywords"])
                 break
 
-    # 현우님의 아이디어 반영: Specific(특정 은행)과 General(범용)을 분리!
     if matched_keywords:
         return {
             "specific": list(set(matched_keywords)),  # 예: ["농협", "NH", "단위농협"]
@@ -273,6 +272,24 @@ def get_dynamic_keywords(clean_number: str) -> dict:
             "general": ["계좌", "은행", "입금", "출금", "송금", "예금주", "통장", "정산", "납부"]
         }
     
+def is_obviously_not_account(clean_digits: str) -> bool:
+    """
+    계좌번호로 오해받기 쉬운 고객센터/해외/상담 전화번호 패턴을 원천 차단합니다.
+    """
+    # 1. 대표번호 (15xx, 16xx, 18xx 등 8자리)
+    if len(clean_digits) == 8 and clean_digits[:2] in ("15", "16", "18", "19"):
+        return True
+    
+    # 2. 수신자부담 (080)
+    if clean_digits.startswith("080") and len(clean_digits) in (9, 10):
+        return True
+    
+    # 3. 국가번호 포함 유선전화 (82-2-..., 82-10-...)
+    if clean_digits.startswith("822") or clean_digits.startswith("821"):
+        return True
+        
+    return False
+
 def extract_all_pii(full_text: str):
     """
     Track 1(Strict)과 Track 2(Loose)를 분리하여 스윕합니다.
@@ -280,7 +297,7 @@ def extract_all_pii(full_text: str):
     """
     results = []
     
-    # 🌟 [통합 방어막] 모든 Track 1(확실한 PII)이 차지한 영토를 기록 (Cross-collision 완벽 차단)
+    # 모든 Track 1(확실한 PII)이 차지한 영토를 기록 (Cross-collision 완벽 차단)
     global_strict_spans = []
 
     # =========================================================
@@ -345,19 +362,39 @@ def extract_all_pii(full_text: str):
     # =========================================================
     # [3] 휴대전화번호
     # =========================================================
-    phone_strict_pat = re.compile(r"(?<!\d)(?:(?:01[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4})|(?:\+82[-\.\s]?1[016789][-\.\s]?\d{3,4}[-\.\s]?\d{4}))(?!\d)")
-    phone_loose_pat = re.compile(r"(?<![a-zA-Z0-9])(?:[O0][l1I][O0][-\.\s]?[A-Za-z0-9]{3,4}[-\.\s]?[A-Za-z0-9]{4})(?![a-zA-Z0-9])")
-    
+    # 1. 휴대전화 (엄격/느슨) - 구분자 2개까지 허용
+    phone_strict_pat = re.compile(r"(?<!\d)(?:(?:01[016789][-\.\s]{0,2}\d{3,4}[-\.\s]{0,2}\d{4})|(?:\+82[-\.\s]{0,2}1[016789][-\.\s]{0,2}\d{3,4}[-\.\s]{0,2}\d{4}))(?!\d)")
+    phone_loose_pat = re.compile(r"(?<![a-zA-Z0-9])(?:[O0][l1I][O0][-\.\s]{0,2}[A-Za-z0-9]{3,4}[-\.\s]{0,2}[A-Za-z0-9]{4})(?![a-zA-Z0-9])")
+
+    # 2. 일반 전화번호 (유선전화, 인터넷전화) 추가
+    # 02, 031~064, 070, 050 등. (일반 전화는 숫자만 연속되면 날짜/사번과 헷갈리므로 구분자 {1,2}를 필수로 요구함)
+    landline_pat = re.compile(r"(?<!\d)(?:02|0[3-9][0-9])[-\.\s]{1,2}\d{3,4}[-\.\s]{1,2}\d{4}(?!\d)")
+
+    # 탐지 실행
+    global_strict_spans = []
+
+    # (1) 휴대전화 (엄격)
     for m in phone_strict_pat.finditer(full_text):
         if is_valid_phone(m.group(0)):
-            results.append({"label": "휴대전화번호", "start": m.start(), "end": m.end(), "needs_2d_check": False})
+            results.append({"label": "전화번호", "start": m.start(), "end": m.end(), "needs_2d_check": False})
             global_strict_spans.append(m.span())
-            
+
+    # (2) 휴대전화 (느슨 - OCR 오인식 대응)
     for m in phone_loose_pat.finditer(full_text):
         if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
             results.append({
-                "label": "휴대전화번호", "start": m.start(), "end": m.end(), "needs_2d_check": True,
+                "label": "전화번호", "start": m.start(), "end": m.end(), "needs_2d_check": True,
                 "target_keywords": {"specific": [], "general": ["전화", "휴대폰", "연락처", "H.P", "핸드폰"]}
+            })
+
+    # (3) 일반 전화번호 (02, 031 등)
+    for m in landline_pat.finditer(full_text):
+        if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
+            results.append({
+                "label": "전화번호", "start": m.start(), "end": m.end(), 
+                # 일반전화는 사번/문서번호와 헷갈릴 수 있으므로 2D 문맥 검증을 태우는 것이 안전합니다.
+                "needs_2d_check": True, 
+                "target_keywords": {"specific": [], "general": ["전화", "연락처", "TEL"]}
             })
 
     # =========================================================
@@ -422,15 +459,17 @@ def extract_all_pii(full_text: str):
     # =========================================================
     # [7] 계좌번호 (가장 마지막에 투망을 던져 남은 숫자 덩어리 수집)
     # =========================================================
-    # 아이엠뱅크 7자리부터 토스 14자리 가상계좌까지 포괄 (7,14로 수정 완료)
-    bank_loose_pat = re.compile(r"(?<![\d*●xX])(?:[\d*●xX][\s\-\.]*){7,14}(?![\d*●xX])")
+    # 8자리부터 토스 14자리 가상계좌까지 포괄
+    bank_loose_pat = re.compile(r"(?<![\d*●xX])(?:[\d*●xX][\s\-\.]*){8,14}(?![\d*●xX])")
     
     for m in bank_loose_pat.finditer(full_text):
-        # 🌟 이미 주민번호, 휴대전화 등 명확한 PII로 잡힌 영토는 완벽하게 피해갑니다!
+        # 이미 주민번호, 휴대전화 등 명확한 PII로 잡힌건 피해감
         if not any(max(s, m.start()) < min(e, m.end()) for s, e in global_strict_spans):
             clean_digits = re.sub(r"[\D*●xX]", "", m.group(0))
             
-            # 현우님표 동적 키워드 핀셋 추출 ({"specific": [], "general": []} 형태 반환)
+            if is_obviously_not_account(clean_digits):
+                continue
+
             target_kw = get_dynamic_keywords(clean_digits) 
             
             results.append({

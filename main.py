@@ -9,6 +9,7 @@ import uuid
 import time
 import requests
 import base64
+import math
 import json
 import regex
 from io import BytesIO
@@ -18,13 +19,15 @@ from ultralytics import YOLO
 from fastapi import FastAPI, UploadFile, File, Query
 from fastapi.responses import JSONResponse
 from paddleocr import PaddleOCR
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageDraw
 from transformers import AutoTokenizer, AutoModelForTokenClassification, pipeline
 
 app = FastAPI(title="Capstone AI Masking Engine (Local Server)")
 
 ocr_engine = None
 nlp_engine = None
+face_model = None
+stamp_model = None
 
 # 네이버 콘솔 발급 URL과 시크릿 키
 CLOVA_API_URL = "https://jlf9hkl0dd.apigw.ntruss.com/custom/v1/51376/396c976e55619a6b93abf0810945f904472eeb4bf0a05d9c80fcb18a55c1187d/general"
@@ -53,7 +56,7 @@ s3_client = boto3.client(
 BUCKET_NAME = "documents" # settings.py에 정의된 버킷 이름
 
 def get_bbox_from_indices(start_idx, end_idx, char_to_box_map, raw_results):
-    """문자열 인덱스를 바탕으로 원본 OCR 결과의 물리적 BBox 좌표를 역산합니다."""
+    # 문자열 인덱스를 바탕으로 원본 OCR 결과의 물리적 BBox 좌표를 역산합니다.
     end_idx = end_idx - 1
     if start_idx >= len(char_to_box_map) or end_idx >= len(char_to_box_map):
         return None
@@ -70,32 +73,32 @@ def get_bbox_from_indices(start_idx, end_idx, char_to_box_map, raw_results):
             
     return [int(min(all_x)), int(min(all_y)), int(max(all_x) - min(all_x)), int(max(all_y) - min(all_y))]
 
-def check_2d_proximity(target_bbox, keywords, raw_results, threshold=300):
+def check_2d_proximity(target_bbox, keywords, raw_results):
     """
-    대상 BBox의 중심점과 키워드 BBox의 중심점 사이의 거리가 threshold 이내인지 확인합니다.
-    (OCR 띄어쓰기 및 대소문자 변형 방어 적용)
+    타겟 Bbox와 주어진 키워드들 사이의 가장 가까운 중심점 거리를 반환합니다.
+    발견되지 않으면 무한대(float('inf'))를 반환합니다.
     """
     if not target_bbox or not keywords:
-        return False
+        return float('inf')
         
-    # 대상의 중심점 계산
     cx1 = target_bbox[0] + target_bbox[2] / 2
     cy1 = target_bbox[1] + target_bbox[3] / 2
+    
+    min_dist = float('inf')
     
     for item in raw_results:
         item_text = item["text"].replace(" ", "").upper()
         
-        # 키워드 중 하나라도 근처에 있는지 검사
         if any(kw.replace(" ", "").upper() in item_text for kw in keywords):
             pts = item["raw_bbox"]
             cx2 = sum(p[0] for p in pts) / len(pts)
             cy2 = sum(p[1] for p in pts) / len(pts)
             
-            # 유클리디안 거리(직선 거리) 연산
             dist = math.sqrt((cx2 - cx1)**2 + (cy2 - cy1)**2)
-            if dist <= threshold:
-                return True
-    return False
+            if dist < min_dist:
+                min_dist = dist
+                
+    return min_dist
 
 def run_clova_adapter(orig_img):
     t0 = time.perf_counter()
@@ -178,6 +181,21 @@ def get_ocr():
         )
     return ocr_engine
 
+
+def get_face_model():
+    global face_model
+    if face_model is None:
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        face_model = YOLO(os.path.join(current_dir, "yolov8n-face.pt"))
+    return face_model
+
+def get_stamp_model():
+    global stamp_model
+    if stamp_model is None:
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        stamp_model = YOLO(os.path.join(current_dir, "yolo8s_stamp.pt")) # .pt 확장자 확인
+    return stamp_model
+
 def run_paddle_adapter(orig_img):
     img_array = np.array(orig_img)
     t0 = time.perf_counter()
@@ -204,45 +222,37 @@ def run_paddle_adapter(orig_img):
             })
     return standardized_results, prep_time, ocr_time
 
-def detect_red_seals(orig_img: Image.Image):
-    # OpenCV HSV 색상 필터를 사용하여 이미지 내의 빨간색 도장(인감) BBOX 좌표를 추출
-    # 1. PIL 이미지를 OpenCV에서 쓸 수 있는 numpy 배열(BGR)로 변환
-    img_cv = cv2.cvtColor(np.array(orig_img), cv2.COLOR_RGB2BGR)
+def detect_red_seals(orig_img: Image.Image, conf_threshold): # 1. 임계값을 0.65로 상향 조정
+    """
+    Fine-tuned YOLOv8 모델 + 동적 ROI 룰(신분증)을 융합한 도장 탐지
+    """
+
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(current_dir, "yolo8s_stamp")
+    stamp_model = get_stamp_model()
+
+    img_width, img_height = orig_img.size
     
-    # 2. 색상 추출에 유리한 HSV 색상 공간으로 변환
-    hsv = cv2.cvtColor(img_cv, cv2.COLOR_BGR2HSV)
-    
-    # 3. 빨간색의 범위 지정 (빨간색은 HSV 스펙트럼의 양 끝단에 걸쳐 있음)
-    lower_red1 = np.array([0, 70, 50])
-    upper_red1 = np.array([10, 255, 255])
-    lower_red2 = np.array([170, 70, 50])
-    upper_red2 = np.array([180, 255, 255])
-    
-    # 빨간색 픽셀만 하얗게(255) 남기고 나머지는 검게(0) 만드는 마스크 생성
-    mask1 = cv2.inRange(hsv, lower_red1, upper_red1)
-    mask2 = cv2.inRange(hsv, lower_red2, upper_red2)
-    mask = mask1 + mask2
-    
-    # 4. 노이즈 제거 (점 튀는 것들 없애고, 도장 안의 빈 공간 메우기)
-    kernel = np.ones((5,5), np.uint8)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel) # 자잘한 노이즈 제거
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel) # 뭉친 픽셀 구멍 메우기
-    
-    # 5. 남아있는 하얀색 덩어리들(Contours)의 외곽선 찾기
-    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    # YOLOv8 추론 (이미지를 그대로 넣고, 설정한 임계값을 넘깁니다)
+    # verbose=False를 주면 콘솔 창이 지저분해지는 것을 막아줍니다.
+    results = stamp_model.predict(source=orig_img, conf=conf_threshold, verbose=False)
     
     seal_bboxes = []
-    for cnt in contours:
-        x, y, w, h = cv2.boundingRect(cnt)
-        area = w * h
-        aspect_ratio = w / float(h)
+    
+    # 결과 객체에서 바운딩 박스 정보 추출
+    for box in results[0].boxes:
+        x_min, y_min, x_max, y_max = box.xyxy[0].tolist()
+        score = float(box.conf[0])
+        w, h = x_max - x_min, y_max - y_min
+        seal_bboxes.append([int(x_min), int(y_min), int(w), int(h), round(score, 4)])
         
-        # 6. 크기와 비율 필터링 (너무 작거나/크거나, 너무 길쭉한 노이즈 제외)
-        # 도장은 대개 정사각형(비율 0.5 ~ 2.0 사이)이며, 일정 크기 이상이어야 함
-        if 400 < area < 50000 and 0.5 < aspect_ratio < 2.0:
-            seal_bboxes.append([int(x), int(y), int(w), int(h)])
-            
     return seal_bboxes
+
+@app.on_event("startup")
+def preload_models():
+    get_nlp_engine()
+    get_face_model()
+    get_stamp_model()
 
 @app.post("/detect")
 def analyze_image(payload: DetectRequest):
@@ -286,34 +296,41 @@ def analyze_image(payload: DetectRequest):
             # ==========================================
             # Step 2-1. 정규식 스윕 & 2D 문맥 교차 검증
             # ==========================================
+            img_w = orig_img.width
+            img_h = orig_img.height
+
+            # 이미지 대각선 길이 계산 (상대 거리 측정의 기준점)
+            img_diagonal = math.hypot(img_w, img_h)
+            # 최대 허용 탐색 반경을 대각선 길이의 15%로 설정 (예: 1000px 이미지면 150px 이내)
+            MAX_SEARCH_RADIUS = img_diagonal * 0.15
+
             detected_entities = [] 
             regex_results = regex.extract_all_pii(full_text) 
             
             for res in regex_results:
                 if not res.get("needs_2d_check", False):
-                    # 하이패스 통과 (완벽한 형태)
                     detected_entities.append({
                         "label": res["label"], "start": res["start"], "end": res["end"],
-                        "grade": "HIGH", "score": 0.99 
+                        "score": 0.99 
                     })
                 else:
-                    # 2D 검증 필요 대상군
                     target_bbox = get_bbox_from_indices(res["start"], res["end"], char_to_box_map, raw_results)
                     kw_dict = res.get("target_keywords", {"specific": [], "general": []})
                     
-                    # [2D 검사 1] 특정 은행명(Specific)이 반경 300px 이내에 있는가?
-                    if kw_dict.get("specific") and check_2d_proximity(target_bbox, kw_dict["specific"], raw_results, threshold=300):
+                    # 거리 함수 적용
+                    dist_specific = check_2d_proximity(target_bbox, kw_dict.get("specific", []), raw_results)
+                    dist_general = check_2d_proximity(target_bbox, kw_dict.get("general", []), raw_results)
+                    
+                    if dist_specific <= MAX_SEARCH_RADIUS:
                         detected_entities.append({
                             "label": res["label"], "start": res["start"], "end": res["end"],
-                            "grade": "HIGH", "score": 0.90 # 은행명 일치 시 높은 신뢰도
+                            "score": 0.90
                         })
-                    # [2D 검사 2] 일반 키워드(General)가 반경 300px 이내에 있는가?
-                    elif kw_dict.get("general") and check_2d_proximity(target_bbox, kw_dict["general"], raw_results, threshold=300):
+                    elif dist_general <= MAX_SEARCH_RADIUS:
                         detected_entities.append({
                             "label": res["label"], "start": res["start"], "end": res["end"],
-                            "grade": "MEDIUM", "score": 0.60 # 범용 키워드만 있으면 애매(사용자 검수)
+                            "score": 0.60
                         })
-                    # [2D 검사 3] 주변에 아무 단어도 없으면 완전히 버림 (DROP)
 
             # ==========================================
             # Step 2-2. NLP 스윕 (MEDIUM)
@@ -321,6 +338,9 @@ def analyze_image(payload: DetectRequest):
             t_nlp = time.perf_counter()
             nlp = get_nlp_engine()
             label_map = {"p_nm": "이름", "p_add": "상세주소", "p_acn": "계좌번호"}
+
+            # 이름 판별용 문맥 키워드
+            NAME_KEYWORDS = ["성명", "이름", "예금주", "대표자", "신청인", "귀하", "수령인", "본인", "NAME"]
 
             ner_raw_results = []
             chunk_size = 500
@@ -334,17 +354,37 @@ def analyze_image(payload: DetectRequest):
 
             for entity in ner_raw_results:
                 raw_label = entity.get('entity_group') or entity.get('entity')
-                score = entity['score']
+                score = float(entity['score'])
                 clean_word = entity.get('word', '').replace('##', '').strip()
                 
                 if raw_label in label_map and score >= 0.5:
-                    if label_map[raw_label] == "계좌번호":
+                    mapped_label = label_map[raw_label]
+                    
+                    # 1. 계좌번호 맹신 방지 룰
+                    if mapped_label == "계좌번호":
                         digits_only = re.sub(r'\D', '', clean_word)
                         if len(digits_only) < 8:
                             continue
-                        # 🌟 현우님 기획 반영: NLP가 찾은 계좌번호는 맹신 방지를 위해 0.6으로 제한
-                        score = min(float(score), 0.60)
+                        score = min(score, 0.60)
                     
+                    # 2. 이름 과탐 방지 및 2D 거리 기반 Score Boost 룰
+                    if mapped_label == "이름":
+                        target_bbox = get_bbox_from_indices(entity["start"], entity["end"], char_to_box_map, raw_results)
+                        min_dist = check_2d_proximity(target_bbox, NAME_KEYWORDS, raw_results)
+                        
+                        if min_dist <= MAX_SEARCH_RADIUS:
+                            # 거리가 0에 가까울수록 boost는 1.2, MAX_SEARCH_RADIUS에 가까울수록 1.0에 수렴
+                            # 공식: 1.0 + 0.2 * (1 - (현재거리 / 최대허용거리))
+                            distance_ratio = min_dist / MAX_SEARCH_RADIUS
+                            boost_factor = 1.0 + (0.2 * (1.0 - distance_ratio))
+                            
+                            score = min(score * boost_factor, 0.99) # 0.99 캡 씌우기
+                        else:
+                            # 주변에 이름 키워드가 아예 없으면 NLP의 착각일 수 있으므로 점수를 깎을 수도 있습니다.
+                            # 일단 여기서는 점수를 유지하거나 약간 보수적으로 봅니다.
+                            pass
+
+                    # 단어 길이 보정 (토크나이저 잘림 현상 방지)
                     actual_len = len(clean_word.replace(" ", ""))
                     sliced_len = len(full_text[entity["start"]:entity["end"]].replace(" ", ""))
                     compensated_end = entity["end"]
@@ -353,26 +393,31 @@ def analyze_image(payload: DetectRequest):
                         compensated_end = min(compensated_end + (actual_len - sliced_len), len(full_text))
 
                     detected_entities.append({
-                        "label": label_map[raw_label], "word": clean_word,
-                        "start": entity["start"], "end": compensated_end,
-                        "grade": "MEDIUM", "score": float(score)
+                        "label": mapped_label, 
+                        "word": clean_word,
+                        "start": entity["start"], 
+                        "end": compensated_end,
+                        "score": score
                     })
 
             # ==========================================
             # Step 2-3. label propagation
             # ==========================================
-            propagated_words = {ent["word"]: ent["label"] for ent in detected_entities if ent["grade"] == "MEDIUM" and "word" in ent and len(ent["word"]) >= 2}
+            propagated_words = {
+                ent["word"]: ent["label"] 
+                for ent in detected_entities 
+                if ent.get("score", 0) >= 0.60 and "word" in ent and len(ent["word"]) >= 2
+            }        
             for word, label in propagated_words.items():
                 for match in re.finditer(re.escape(word), full_text):
                     detected_entities.append({
                         "label": label, "word": word, "start": match.start(), "end": match.end(),
-                        "grade": "MEDIUM", "score": 0.6
+                        "score": 0.6,
                     })
-
             # ==========================================
             # Step 3. 충돌 병합 (NMS)
             # ==========================================
-            detected_entities.sort(key=lambda x: (x["grade"] != "HIGH", x["start"], x["score"] == 0.6, -(x["end"] - x["start"])))
+            detected_entities.sort(key=lambda x: (x.get("score", 0) < 0.85, x["start"], x.get("score", 0) == 0.6, -(x["end"] - x["start"])))        
             
             final_entities = []
             for current in detected_entities:
@@ -390,7 +435,6 @@ def analyze_image(payload: DetectRequest):
             # ==========================================
             detections = []
             for ent in final_entities:
-                # 🌟 새롭게 만든 헬퍼 함수를 사용하여 코드가 매우 간결해짐
                 clean_bbox = get_bbox_from_indices(ent["start"], ent["end"], char_to_box_map, raw_results)
                 
                 if clean_bbox:
@@ -410,13 +454,13 @@ def analyze_image(payload: DetectRequest):
             t_vision = time.perf_counter()
             
             # 1. 사전 학습된 YOLOv8 Face 모델 로드 
-            current_dir = os.path.dirname(os.path.abspath(__file__))
-            model_path = os.path.join(current_dir, "yolov8n-face.pt")
-            face_model = YOLO(model_path)
+            face_model = get_face_model()
             
             # 2. YOLO 추론 수행 (conf=0.5 이상만 탐지)
             face_results = face_model(orig_img, conf=0.5)
             
+            draw = ImageDraw.Draw(orig_img)
+
             # 3. 탐지된 얼굴 좌표를 기존 텍스트 detections 리스트에 통합
             for box in face_results[0].boxes:
                 # [x1, y1, x2, y2] 좌표 반환
@@ -430,34 +474,58 @@ def analyze_image(payload: DetectRequest):
                     "pii_type": "얼굴", 
                     "text": "[FACE_REDACTED]", 
                     "bbox": [int(x1), int(y1), int(w), int(h)],
-                    "confidence_score": round(score, 4),
-                    "confidence_grade": "HIGH"
+                    "confidence_score": round(score, 4)
                 })
-                
-            vision_time = time.perf_counter() - t_vision
 
             # ==========================================
             # Step 5-2. 도장 탐지 (OpenCV 색상 기반)
             # ==========================================
-            t_seal = time.perf_counter()
-            seal_boxes = detect_red_seals(orig_img)
+            seal_boxes = detect_red_seals(orig_img, conf_threshold=0.70)
             
-            for box in seal_boxes:
-                x, y, w, h = box
+            for box_info in seal_boxes:
+                x, y, w, h, score = box_info
+
                 detections.append({
                     "box_id": f"seal_{uuid.uuid4().hex[:8]}",
                     "pii_type": "도장", 
                     "text": "[SEAL_REDACTED]", 
                     "bbox": [x, y, w, h],
-                    "confidence_score": 0.99, # 색상 기반이므로  높게 부여
-                    "confidence_grade": "HIGH"
+                    "confidence_score": score
                 })
-            seal_time = time.perf_counter() - t_seal
-            print(f"도장 탐지 완료: {len(seal_boxes)}개 발견")
+        
 
             # ==========================================
             # Step 6. 백 <-> AI 통합
             # ==========================================
+            TEXT_HIGH_THRESHOLD = 0.85
+        TEXT_MED_THRESHOLD = 0.60
+    
+        # 얼굴, 인감은 과탐 방지를 위해 임곗값 높게
+        VISION_HIGH_THRESHOLD = 0.85
+        VISION_MED_THRESHOLD = 0.70
+    
+        for det in detections:
+            x, y, w, h = det["bbox"]
+            score = det["confidence_score"]
+            pii_type = det["pii_type"]
+
+            if pii_type in ["얼굴", "도장"]:
+                current_high_thresh = VISION_HIGH_THRESHOLD
+                current_med_thresh = VISION_MED_THRESHOLD
+            else:
+                current_high_thresh = TEXT_HIGH_THRESHOLD
+                current_med_thresh = TEXT_MED_THRESHOLD
+
+            # 할당된 기준에 따라 일괄 등급 산정
+            if score >= current_high_thresh:
+                final_grade = "HIGH"
+            elif score >= current_med_thresh:
+                final_grade = "MEDIUM"
+            else:
+                final_grade = "LOW"
+            
+            det["confidence_grade"] = final_grade
+
             img_w = page.width if page.width > 0 else orig_img.width
             img_h = page.height if page.height > 0 else orig_img.height
 
