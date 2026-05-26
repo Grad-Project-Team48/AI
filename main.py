@@ -444,8 +444,7 @@ def analyze_image(payload: DetectRequest):
                         "pii_type": ent["label"],
                         "text": extracted_text.strip(),
                         "bbox": clean_bbox,
-                        "confidence_score": round(ent["score"], 4),
-                        "confidence_grade": ent["grade"]
+                        "confidence_score": round(ent["score"], 4)
                     })
 
             # ==========================================
@@ -494,61 +493,61 @@ def analyze_image(payload: DetectRequest):
                 })
         
 
-        # ==========================================
-        # Step 6. 백 <-> AI 통합
-        # ==========================================
-        TEXT_HIGH_THRESHOLD = 0.85
-        TEXT_MED_THRESHOLD = 0.60
-    
-        # 얼굴, 인감은 과탐 방지를 위해 임곗값 높게
-        VISION_HIGH_THRESHOLD = 0.85
-        VISION_MED_THRESHOLD = 0.70
-    
-        for det in detections:
-            x, y, w, h = det["bbox"]
-            score = det["confidence_score"]
-            pii_type = det["pii_type"]
+            # ==========================================
+            # Step 6. 백 <-> AI 통합
+            # ==========================================
+            TEXT_HIGH_THRESHOLD = 0.85
+            TEXT_MED_THRESHOLD = 0.60
+        
+            # 얼굴, 인감은 과탐 방지를 위해 임곗값 높게
+            VISION_HIGH_THRESHOLD = 0.85
+            VISION_MED_THRESHOLD = 0.70
+        
+            for det in detections:
+                x, y, w, h = det["bbox"]
+                score = det["confidence_score"]
+                pii_type = det["pii_type"]
 
-            if pii_type in ["얼굴", "도장"]:
-                current_high_thresh = VISION_HIGH_THRESHOLD
-                current_med_thresh = VISION_MED_THRESHOLD
-            else:
-                current_high_thresh = TEXT_HIGH_THRESHOLD
-                current_med_thresh = TEXT_MED_THRESHOLD
+                if pii_type in ["얼굴", "도장"]:
+                    current_high_thresh = VISION_HIGH_THRESHOLD
+                    current_med_thresh = VISION_MED_THRESHOLD
+                else:
+                    current_high_thresh = TEXT_HIGH_THRESHOLD
+                    current_med_thresh = TEXT_MED_THRESHOLD
 
-            # 할당된 기준에 따라 일괄 등급 산정
-            if score >= current_high_thresh:
-                final_grade = "HIGH"
-            elif score >= current_med_thresh:
-                final_grade = "MEDIUM"
-            else:
-                final_grade = "LOW"
-            
-            det["confidence_grade"] = final_grade
+                # 할당된 기준에 따라 일괄 등급 산정
+                if score >= current_high_thresh:
+                    final_grade = "HIGH"
+                elif score >= current_med_thresh:
+                    final_grade = "MEDIUM"
+                else:
+                    final_grade = "LOW"
+                
+                det["confidence_grade"] = final_grade
 
-            img_w = page.width if page.width > 0 else orig_img.width
-            img_h = page.height if page.height > 0 else orig_img.height
+                img_w = page.width if page.width > 0 else orig_img.width
+                img_h = page.height if page.height > 0 else orig_img.height
 
-        for det in detections:
-            x, y, w, h = det["bbox"]
-            
-            # 백 명세에 맞춰 0~1 사이의 비율로 좌표 정규화
-            norm_x = round(x / img_w, 4)
-            norm_y = round(y / img_h, 4)
-            norm_w = round(w / img_w, 4)
-            norm_h = round(h / img_h, 4)
+            for det in detections:
+                x, y, w, h = det["bbox"]
+                
+                # 백 명세에 맞춰 0~1 사이의 비율로 좌표 정규화
+                norm_x = round(x / img_w, 4)
+                norm_y = round(y / img_h, 4)
+                norm_w = round(w / img_w, 4)
+                norm_h = round(h / img_h, 4)
 
-            all_regions.append({
-                "page_number": page.page_number,
-                "pii_type": det["pii_type"], 
-                "original_text": det["text"],
-                "x": norm_x,
-                "y": norm_y,
-                "width": norm_w,
-                "height": norm_h,
-                "confidence_score": det["confidence_score"],
-                "confidence_grade": det["confidence_grade"].lower(),
-            })
+                all_regions.append({
+                    "page_number": page.page_number,
+                    "pii_type": det["pii_type"], 
+                    "original_text": det["text"],
+                    "x": norm_x,
+                    "y": norm_y,
+                    "width": norm_w,
+                    "height": norm_h,
+                    "confidence_score": det["confidence_score"],
+                    "confidence_grade": det["confidence_grade"].lower(),
+                })
 
         total_time = round(time.perf_counter() - start_time, 3)
         print(f"완료. {len(all_regions)}개 탐지, 소요시간: {total_time}초")
