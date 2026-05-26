@@ -494,10 +494,10 @@ def analyze_image(payload: DetectRequest):
                 })
         
 
-            # ==========================================
-            # Step 6. 백 <-> AI 통합
-            # ==========================================
-            TEXT_HIGH_THRESHOLD = 0.85
+        # ==========================================
+        # Step 6. 백 <-> AI 통합
+        # ==========================================
+        TEXT_HIGH_THRESHOLD = 0.85
         TEXT_MED_THRESHOLD = 0.60
     
         # 얼굴, 인감은 과탐 방지를 위해 임곗값 높게
@@ -529,26 +529,26 @@ def analyze_image(payload: DetectRequest):
             img_w = page.width if page.width > 0 else orig_img.width
             img_h = page.height if page.height > 0 else orig_img.height
 
-            for det in detections:
-                x, y, w, h = det["bbox"]
-                
-                # 백 명세에 맞춰 0~1 사이의 비율로 좌표 정규화
-                norm_x = round(x / img_w, 4)
-                norm_y = round(y / img_h, 4)
-                norm_w = round(w / img_w, 4)
-                norm_h = round(h / img_h, 4)
+        for det in detections:
+            x, y, w, h = det["bbox"]
+            
+            # 백 명세에 맞춰 0~1 사이의 비율로 좌표 정규화
+            norm_x = round(x / img_w, 4)
+            norm_y = round(y / img_h, 4)
+            norm_w = round(w / img_w, 4)
+            norm_h = round(h / img_h, 4)
 
-                all_regions.append({
-                    "page_number": page.page_number,
-                    "pii_type": det["pii_type"], 
-                    "original_text": det["text"],
-                    "x": norm_x,
-                    "y": norm_y,
-                    "width": norm_w,
-                    "height": norm_h,
-                    "confidence_score": det["confidence_score"],
-                    "confidence_grade": det["confidence_grade"].lower(),
-                })
+            all_regions.append({
+                "page_number": page.page_number,
+                "pii_type": det["pii_type"], 
+                "original_text": det["text"],
+                "x": norm_x,
+                "y": norm_y,
+                "width": norm_w,
+                "height": norm_h,
+                "confidence_score": det["confidence_score"],
+                "confidence_grade": det["confidence_grade"].lower(),
+            })
 
         total_time = round(time.perf_counter() - start_time, 3)
         print(f"완료. {len(all_regions)}개 탐지, 소요시간: {total_time}초")
